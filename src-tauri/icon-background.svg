@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" fill="none">
+  <defs>
+    <linearGradient id="kinetiq-background" x1="96" y1="0" x2="928" y2="1024" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#5474F0"/>
+      <stop offset="0.48" stop-color="#2E4FD6"/>
+      <stop offset="1" stop-color="#172B77"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#kinetiq-background)"/>
+</svg>

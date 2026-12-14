@@ -1,0 +1,218 @@
+import { useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Calendar, Clock, Droplet, HalfMoon, Leaf, MapPin, NavArrowDown, NavArrowLeft, NavArrowRight, Spark } from 'iconoir-react';
+import { appCopy, guidanceGroupsByTime, guidanceItems, journeyWeeks, todayWorkout } from '../mockData';
+import type { GuidanceItem, JourneyWeek } from '../mockData';
+import { AppShell, EditAction, GlassCard, StatusPill } from '../components/Layout';
+import { ExerciseRows } from '../components/WorkoutComponents';
+import { getDayGuidance as getGuidanceForDay, getScheduleDays } from '../models/journey';
+
+const todayWeek = journeyWeeks.find((week) => week.days.some((day) => day.date === todayWorkout.date)) ?? journeyWeeks[0];
+const todayDayIndex = Math.max(0, todayWeek.days.findIndex((day) => day.date === todayWorkout.date));
+const scheduleDays = getScheduleDays(journeyWeeks);
+const phaseGroups = [...new Set(journeyWeeks.map((week) => week.phaseSequence))].map((sequence) => {
+  const weeks = journeyWeeks.filter((week) => week.phaseSequence === sequence);
+  return { sequence, title: weeks[0].phase.split(' · ').slice(1).join(' · '), weeks };
+});
+const guidanceIcons: Record<string, typeof Leaf> = { 'Dinh dưỡng': Leaf, 'Phục hồi': Spark, 'Nước': Droplet, 'Ngủ': HalfMoon, 'Vận động nhẹ': Leaf };
+
+function getDayGuidance(week: JourneyWeek, dayIndex: number) {
+  return getGuidanceForDay(journeyWeeks, guidanceItems, week.week, dayIndex);
+}
+
+function GuidanceRow({ item, backTo, showScope = false }: { item: GuidanceItem; backTo: string; showScope?: boolean }) {
+  const Icon = guidanceIcons[item.category] ?? Spark;
+  return (
+    <Link to={`/guidance?item=${item.id}`} state={{ backTo }} className="guidance-row journey-guidance-row">
+      <span className="guidance-icon"><Icon width={17} height={17} aria-hidden="true" /></span>
+      <span className="guidance-copy">
+        <span>{showScope ? item.scope : `${item.timing} · ${item.category}`}</span>
+        <strong>{item.title}</strong>
+      </span>
+      <NavArrowRight width={16} height={16} className="muted-icon" aria-hidden="true" />
+    </Link>
+  );
+}
+
+export default function JourneyPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const contentRef = useRef<HTMLDivElement>(null);
+  const [openPhases, setOpenPhases] = useState([todayWeek.phaseSequence]);
+  const view = searchParams.get('view') === 'overview' ? 'overview' : 'daily';
+  const week = journeyWeeks.find((item) => item.week === Number(searchParams.get('week'))) ?? todayWeek;
+  const requestedDay = Number(searchParams.get('day') ?? todayDayIndex);
+  const selectedDay = Number.isInteger(requestedDay) && requestedDay >= 0 && requestedDay < week.days.length ? requestedDay : todayDayIndex;
+  const day = week.days[selectedDay];
+  const weekIndex = journeyWeeks.indexOf(week);
+  const isToday = week.week === todayWeek.week && selectedDay === todayDayIndex;
+  const dayGuidance = getDayGuidance(week, selectedDay);
+  const selectedIndex = scheduleDays.findIndex((entry) => entry.week.week === week.week && entry.dayIndex === selectedDay);
+  const nextWorkout = scheduleDays.slice(selectedIndex + 1).find((entry) => entry.day.workout);
+  const planWorkouts = scheduleDays.filter((entry) => entry.day.workout);
+  const planRange = `${scheduleDays[0].day.date} – ${scheduleDays[scheduleDays.length - 1].day.date}`;
+  const backTo = `/journey${searchParams.size ? `?${searchParams.toString()}` : ''}`;
+
+  const changeView = (nextView: 'daily' | 'overview') => {
+    const params = new URLSearchParams(searchParams);
+    if (nextView === 'overview') params.set('view', 'overview');
+    else params.delete('view');
+    setSearchParams(params, { replace: true });
+  };
+
+  const selectDay = (weekNumber: number, dayIndex: number) => {
+    const params = new URLSearchParams(searchParams);
+    params.set('week', String(weekNumber));
+    params.set('day', String(dayIndex));
+    params.delete('view');
+    setSearchParams(params, { replace: true });
+    requestAnimationFrame(() => contentRef.current?.closest('.screen-scroll')?.scrollTo({ top: 0 }));
+  };
+
+  const togglePhase = (sequence: number) => {
+    setOpenPhases((current) => current.includes(sequence) ? current.filter((item) => item !== sequence) : [...current, sequence]);
+  };
+
+  return (
+    <AppShell active="journey">
+      <div className="page-content journey-page" ref={contentRef}>
+        <header className="hero-header journey-header">
+          <div><h1>Lộ trình</h1><p>{appCopy.goal}</p></div>
+          <EditAction />
+        </header>
+
+        <div className="journey-view-tabs" role="tablist" aria-label="Chế độ xem lộ trình" onKeyDown={(event) => {
+          if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+          event.preventDefault();
+          const nextView = event.key === 'Home' ? 'daily' : event.key === 'End' ? 'overview' : view === 'daily' ? 'overview' : 'daily';
+          changeView(nextView);
+          document.getElementById(`journey-${nextView}-tab`)?.focus();
+        }}>
+          <button type="button" id="journey-daily-tab" role="tab" aria-selected={view === 'daily'} aria-controls="journey-daily-panel" tabIndex={view === 'daily' ? 0 : -1} onClick={() => changeView('daily')}>Theo ngày</button>
+          <button type="button" id="journey-overview-tab" role="tab" aria-selected={view === 'overview'} aria-controls="journey-overview-panel" tabIndex={view === 'overview' ? 0 : -1} onClick={() => changeView('overview')}>Tổng quan</button>
+        </div>
+
+        <section className="journey-panel" id="journey-daily-panel" role="tabpanel" aria-labelledby="journey-daily-tab" hidden={view !== 'daily'}>
+          <div className="section-stack">
+            <div className="week-switcher">
+              <button type="button" className="icon-button" aria-label="Tuần trước" onClick={() => selectDay(journeyWeeks[weekIndex - 1].week, selectedDay)} disabled={weekIndex === 0}><NavArrowLeft width={20} height={20} /></button>
+              <div><strong>Tuần {week.week} · {week.range}</strong><span>{week.phase}</span></div>
+              <button type="button" className="icon-button" aria-label="Tuần sau" onClick={() => selectDay(journeyWeeks[weekIndex + 1].week, selectedDay)} disabled={weekIndex === journeyWeeks.length - 1}><NavArrowRight width={20} height={20} /></button>
+            </div>
+            <div className="week-days" aria-label="Chọn ngày trong tuần">
+              {week.days.map((item, index) => (
+                <button type="button" key={item.weekday} className={`week-day ${selectedDay === index ? 'selected' : ''} ${week.week === todayWeek.week && index === todayDayIndex ? 'today' : ''}`} onClick={() => selectDay(week.week, index)} aria-label={`${item.weekdayLong}, ${item.date} · ${item.workout ? item.workout.title : 'Ngày nghỉ'}`} aria-pressed={selectedDay === index} aria-current={week.week === todayWeek.week && index === todayDayIndex ? 'date' : undefined}>
+                  <span>{item.weekday}</span><strong>{item.dayNumber}</strong><i className={item.workout ? 'has-session' : ''} aria-hidden="true" />
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="journey-day-heading">
+            <h2>{day.weekdayLong}, {day.date}</h2>
+            {isToday ? <StatusPill tone="primary">Hôm nay</StatusPill> : <button type="button" className="text-button" onClick={() => selectDay(todayWeek.week, todayDayIndex)}>Về hôm nay</button>}
+          </div>
+
+          <GlassCard className={`day-detail-card journey-workout-card ${day.workout ? '' : 'journey-rest-card'}`}>
+            {day.workout ? (
+              <>
+                <div className="day-title-row">
+                  <div><p className="eyebrow">Buổi tập</p><h2>{day.workout.title}</h2></div>
+                  {day.workout.id === todayWorkout.id && day.workout.status ? <StatusPill tone="warning">{day.workout.status}</StatusPill> : null}
+                </div>
+                <div className="workout-meta-row">
+                  <span><Clock width={14} height={14} />{day.workout.time} · {day.workout.duration} phút</span>
+                  <span><MapPin width={14} height={14} />{day.workout.location}</span>
+                </div>
+                <ExerciseRows exercises={day.workout.exercises} compact />
+                <Link className="inline-link" to={`/session?workout=${encodeURIComponent(day.workout.id)}`}>Xem chi tiết buổi tập <NavArrowRight width={16} height={16} /></Link>
+              </>
+            ) : (
+              <>
+                <div className="journey-rest-heading"><span className="journey-rest-icon"><Leaf width={22} height={22} aria-hidden="true" /></span><div><h2>Ngày nghỉ</h2><p>Dành thời gian nghỉ ngơi và hồi phục.</p></div></div>
+                <p className="journey-next-session">{nextWorkout ? `Buổi tiếp theo: ${nextWorkout.day.weekday}, ${nextWorkout.day.date} · ${nextWorkout.day.workout!.title}` : 'Chưa có buổi tập tiếp theo trong lộ trình này.'}</p>
+              </>
+            )}
+          </GlassCard>
+
+          <section className="section-stack compact-stack" aria-labelledby="journey-daily-guidance-title">
+            <div className="section-heading"><h2 id="journey-daily-guidance-title">Hướng dẫn trong ngày</h2><span className="journey-count">{dayGuidance.length}</span></div>
+            <GlassCard padding="none" className="journey-guidance-list">
+              {dayGuidance.map((item) => <GuidanceRow key={item.id} item={item} backTo={backTo} />)}
+            </GlassCard>
+          </section>
+        </section>
+        <section className="journey-panel" id="journey-overview-panel" role="tabpanel" aria-labelledby="journey-overview-tab" hidden={view !== 'overview'}>
+          <GlassCard className="journey-plan-summary">
+            <span className="journey-summary-icon"><Calendar width={22} height={22} aria-hidden="true" /></span>
+            <div><strong>{appCopy.planLength} · {appCopy.workoutDays}</strong><span>{planRange} · {planWorkouts.length} buổi dự kiến</span></div>
+          </GlassCard>
+
+          <section className="section-stack" aria-labelledby="journey-phases-title">
+            <div className="section-heading"><h2 id="journey-phases-title">Các giai đoạn</h2><span className="muted small">Tuần {todayWeek.week}/{journeyWeeks.length} theo lịch</span></div>
+            <div className="journey-phase-list">
+              {phaseGroups.map((phase) => {
+                const expanded = openPhases.includes(phase.sequence);
+                const current = phase.sequence === todayWeek.phaseSequence;
+                const status = phase.sequence < todayWeek.phaseSequence ? 'Đã qua theo lịch' : current ? 'Đang diễn ra' : 'Sắp tới';
+                const workouts = phase.weeks.flatMap((item) => item.days.flatMap((entry) => entry.workout ? [entry.workout] : []));
+                const durations = workouts.map((item) => item.duration);
+                const duration = durations.length ? `${Math.min(...durations)}${Math.min(...durations) === Math.max(...durations) ? '' : `–${Math.max(...durations)}`} phút/buổi` : 'Ngày nghỉ và hướng dẫn';
+                const firstWeek = phase.weeks[0];
+                const lastWeek = phase.weeks[phase.weeks.length - 1];
+                const range = phase.weeks.length === 1 ? firstWeek.range : `${firstWeek.days[0].date} – ${lastWeek.days[lastWeek.days.length - 1].date}`;
+                const phaseGuidance = guidanceItems.filter((item) => item.phaseSequences?.includes(phase.sequence));
+                const focusGuidance = phaseGuidance.find((item) => item.dayOffset === -1) ?? phaseGuidance[0];
+                return (
+                  <GlassCard padding="none" className={`journey-phase-card ${current ? 'is-current' : ''}`} key={phase.sequence}>
+                    <h3 className="journey-phase-heading">
+                      <button type="button" className="journey-phase-toggle" aria-expanded={expanded} aria-controls={`journey-phase-${phase.sequence}`} onClick={() => togglePhase(phase.sequence)}>
+                        <span className="journey-phase-number">{phase.sequence}</span>
+                        <span className="journey-phase-copy"><span className="journey-phase-status">Giai đoạn {phase.sequence} · {status}</span><strong>{phase.title}</strong><span>{range} · {workouts.length} buổi dự kiến</span></span>
+                        <NavArrowDown width={18} height={18} className={expanded ? 'is-expanded' : ''} aria-hidden="true" />
+                      </button>
+                    </h3>
+                    <div className="journey-phase-note"><span><Clock width={13} height={13} aria-hidden="true" />{duration}</span>{focusGuidance ? <span className="journey-phase-guidance">{focusGuidance.title}</span> : null}</div>
+                    <div id={`journey-phase-${phase.sequence}`} className="journey-phase-body" hidden={!expanded}>
+                      {phase.weeks.map((phaseWeek) => (
+                        <div className="journey-phase-week" key={phaseWeek.week}>
+                          <div className="journey-week-label">Tuần {phaseWeek.week}</div>
+                          {phaseWeek.days.map((phaseDay, index) => {
+                            const guides = getDayGuidance(phaseWeek, index);
+                            const preview = guides.find((item) => item.applicability !== 'daily') ?? guides[0];
+                            const today = phaseWeek.week === todayWeek.week && index === todayDayIndex;
+                            return (
+                              <button type="button" className={`journey-agenda-row ${today ? 'is-today' : ''}`} key={phaseDay.weekday} onClick={() => selectDay(phaseWeek.week, index)} aria-label={`${phaseDay.weekdayLong}, ${phaseDay.date}: ${phaseDay.workout?.title ?? 'Ngày nghỉ'}, ${guides.length} hướng dẫn`}>
+                                <span className="journey-agenda-date"><span>{phaseDay.weekday}</span><strong>{phaseDay.dayNumber}</strong></span>
+                                <span className="journey-agenda-copy"><strong>{phaseDay.workout?.title ?? 'Ngày nghỉ'}</strong><span>{phaseDay.workout ? `${phaseDay.workout.time} · ${phaseDay.workout.duration} phút · ` : ''}{guides.length} hướng dẫn</span>{preview ? <span className="journey-agenda-guidance">{preview.title}</span> : null}</span>
+                                <NavArrowRight width={16} height={16} aria-hidden="true" />
+                              </button>
+                            );
+                          })}
+                        </div>
+                      ))}
+                    </div>
+                  </GlassCard>
+                );
+              })}
+            </div>
+          </section>
+
+          <section className="section-stack" aria-labelledby="journey-all-guidance-title">
+            <div className="section-heading"><h2 id="journey-all-guidance-title">Toàn bộ hướng dẫn</h2><span className="journey-count">{guidanceItems.length}</span></div>
+            <GlassCard padding="none" className="journey-guidance-catalog">
+              {guidanceGroupsByTime.map((group) => (
+                <details className="journey-guidance-group" key={group.name}>
+                  <summary><span>{group.name === 'Mỗi ngày' ? 'Hằng ngày' : group.name}</span><span className="journey-count">{group.itemIds.length}</span><NavArrowDown width={16} height={16} aria-hidden="true" /></summary>
+                  <div>{group.itemIds.map((id) => {
+                    const item = guidanceItems.find((guide) => guide.id === id);
+                    return item ? <GuidanceRow key={item.id} item={item} backTo={backTo} showScope /> : null;
+                  })}{group.note ? <p className="journey-group-note">{group.note}</p> : null}</div>
+                </details>
+              ))}
+            </GlassCard>
+          </section>
+        </section>
+      </div>
+    </AppShell>
+  );
+}

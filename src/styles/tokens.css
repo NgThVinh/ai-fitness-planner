@@ -1,0 +1,37 @@
+:root {
+  /* Extracted from Theme.dc.html and canvas.json */
+  --color-primary: #2E4FD6;
+  --color-primary-hover: #2440B0;
+  --color-text: #0F172A;
+  --color-secondary: #334155;
+  --color-muted: #475569;
+  --color-warning: #92400E;
+  --color-warning-bg: rgba(254, 243, 199, 0.85);
+  --color-info: #0E7490;
+  --color-info-bg: rgba(207, 250, 254, 0.85);
+  --color-active-bg: rgba(224, 231, 255, 0.85);
+  --color-danger: #B91C1C;
+  --color-page-a: #EEF2FF;
+  --color-page-b: #F1F5F9;
+  --color-page-c: #E0F2FE;
+
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-pill: 999px;
+
+  --glass-bg: rgba(255, 255, 255, 0.42);
+  --glass-border: rgba(255, 255, 255, 0.55);
+  --glass-highlight: rgba(255, 255, 255, 0.85);
+  --glass-shadow: 0 8px 32px rgba(31, 45, 61, 0.10);
+  --glass-blur: 18px;
+  --glass-subtle-bg: rgba(255, 255, 255, 0.28);
+  --glass-fixed-bg: rgba(255, 255, 255, 0.55);
+
+  --shadow-primary: 0 8px 20px rgba(46, 79, 214, 0.28);
+  --shadow-highlight: 0 14px 34px rgba(30, 41, 99, 0.28);
+  --line: 1px solid rgba(15, 23, 42, 0.07);
+}
