@@ -1,3 +1,6 @@
+import { translate } from '../i18n';
+import { formatFor } from '../i18n/formatters';
+import type { AppLanguage } from '../i18n/config';
 import type { GuidanceItem, JourneyWeek } from '../types';
 import { getDayGuidance, getScheduleDays } from './journey';
 
@@ -13,6 +16,7 @@ export interface HomeAction {
  * UI copy. It carries no plan data, so it never duplicates what SQLite stores.
  */
 export interface HomePresentation {
+  language: AppLanguage;
   context: { date: string; localTime: string };
   actions: HomeAction[];
   reschedule: HomeAction;
@@ -47,6 +51,8 @@ const minutesOf = (time: string) => {
 };
 
 export function createHomeViewModel(source: HomeSource) {
+  const t = translate(source.language);
+  const fmt = formatFor(source.language);
   const days = getScheduleDays(source.weeks);
   const index = days.findIndex((entry) => entry.day.date === source.context.date);
   const today = days[index];
@@ -74,7 +80,9 @@ export function createHomeViewModel(source: HomeSource) {
   }));
 
   const contextPrompt = (prompt: string) => workout && featured
-    ? `${prompt}\nBuổi tập: ${workout.title}, ${featured.day.date}, ${workout.time} · ${workout.duration} phút.`
+    ? prompt + '\n' + t('home:context', {
+      title: workout.title, date: fmt.date(featured.day.date), time: workout.time, duration: fmt.minutes(workout.duration),
+    })
     : prompt;
   const nextPhaseWeek = today ? source.weeks.find((week) => week.phaseSequence > today.week.phaseSequence) : undefined;
   const phaseWeeks = nextPhaseWeek ? source.weeks.filter((week) => week.phaseSequence === nextPhaseWeek.phaseSequence) : [];
@@ -84,17 +92,19 @@ export function createHomeViewModel(source: HomeSource) {
   const maximum = durations.length ? Math.max(...durations) : undefined;
   const lastPhaseWeek = phaseWeeks[phaseWeeks.length - 1];
   const upcoming = nextPhaseWeek ? {
-    title: nextPhaseWeek.phase.split(' · ').slice(1).join(' · '),
-    label: `Giai đoạn ${nextPhaseWeek.phaseSequence}`,
-    range: phaseWeeks.length === 1 ? nextPhaseWeek.range : `${nextPhaseWeek.days[0].date} – ${lastPhaseWeek.days[lastPhaseWeek.days.length - 1].date}`,
-    summary: `${phaseWorkouts.length} buổi dự kiến${minimum === undefined ? '' : ` · ${minimum}${minimum === maximum ? '' : `–${maximum}`} phút/buổi`}`,
+    title: nextPhaseWeek.phase,
+    contentLanguage: nextPhaseWeek.contentLanguage,
+    label: t('phase', { number: nextPhaseWeek.phaseSequence }),
+    range: fmt.range(nextPhaseWeek, lastPhaseWeek),
+    summary: [t('planned', { count: phaseWorkouts.length }), minimum === undefined ? '' :
+      t('perSession', { duration: minimum === maximum ? minimum : `${minimum}–${maximum}` })].filter(Boolean).join(' · '),
     href: `/journey?week=${nextPhaseWeek.week}&day=0`,
   } : undefined;
   const journeyHref = `/journey?view=overview${today ? `&week=${today.week.week}&day=${today.dayIndex}` : ''}`;
 
   return {
     title: source.copy.title,
-    dateLabel: today ? `${today.day.weekdayLong}, ${today.day.date}` : source.context.date,
+    dateLabel: today ? fmt.day(today.day) : fmt.date(source.context.date),
     intro: source.copy.intro[kind],
     kind,
     restTitle: source.copy.restTitle,
@@ -105,12 +115,13 @@ export function createHomeViewModel(source: HomeSource) {
       id: workout.id,
       title: workout.title,
       time: workout.time,
-      durationLabel: `${workout.duration} phút`,
-      exerciseCountLabel: `${workout.exercises.length} bài tập`,
-      location: workout.location,
-      dateLabel: `${featured.day.weekdayLong}, ${featured.day.date}`,
+      durationLabel: fmt.minutes(workout.duration),
+      exerciseCountLabel: t('exerciseCount', { count: workout.exercises.length }),
+      contentLanguage: workout.contentLanguage,
+      location: fmt.label(workout.location),
+      dateLabel: fmt.day(featured.day),
       isToday: featured === today,
-      status: workout.id === today?.day.workout?.id ? workout.status : undefined,
+      status: workout.id === today?.day.workout?.id && workout.status ? fmt.label(workout.status) : undefined,
       href: `/session?workout=${encodeURIComponent(workout.id)}`,
       reschedule: { ...source.reschedule, prompt: contextPrompt(source.reschedule.prompt) },
     } : undefined,
@@ -120,7 +131,8 @@ export function createHomeViewModel(source: HomeSource) {
     upcoming,
     journey: source.weeks.length ? {
       title: source.goal,
-      progressLabel: today ? `Tuần ${source.weeks.indexOf(today.week) + 1}/${source.weeks.length} theo lịch` : `${source.weeks.length} tuần theo kế hoạch`,
+      progressLabel: today ? t('progress', { week: source.weeks.indexOf(today.week) + 1, total: source.weeks.length })
+        : t('home:total', { count: source.weeks.length }),
       version: source.version,
       href: journeyHref,
     } : undefined,

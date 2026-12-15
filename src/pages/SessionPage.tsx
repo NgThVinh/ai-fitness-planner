@@ -1,3 +1,5 @@
+import { useLocale } from '../i18n';
+import { formatFor } from '../i18n/formatters';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ChatBubble, InfoCircle } from 'iconoir-react';
@@ -12,29 +14,31 @@ export default function SessionPage() {
 }
 
 function SessionView({ plan }: { plan: PlanData }) {
+  const { t, language } = useLocale();
+  const fmt = formatFor(language);
   const [searchParams] = useSearchParams();
-  const sessionDetails = getSessionDetails(plan, searchParams.get('workout'));
+  const sessionDetails = getSessionDetails(plan, searchParams.get('workout'), language);
   const [note, setNote] = useState('');
   const [saved, setSaved] = useState(false);
   return (
     <AppShell showTabs={false}>
-      <PageHeader title="Chi tiết buổi tập" backTo="/today" />
+      <PageHeader title={t('session:details')} backTo="/today" />
       <div className="page-content child-page">
-        <div className="detail-hero"><p className="eyebrow">{sessionDetails.dateLabel} · {sessionDetails.phase}</p><h1>{sessionDetails.title}</h1>{sessionDetails.status ? <StatusPill tone="primary">{sessionDetails.status}</StatusPill> : null}</div>
+        <div className="detail-hero"><p className="eyebrow">{sessionDetails.dateLabel} · {sessionDetails.phase}</p><h1 lang={sessionDetails.contentLanguage}>{sessionDetails.title}</h1>{sessionDetails.status ? <StatusPill tone="primary">{sessionDetails.status}</StatusPill> : null}</div>
         <GlassCard className="session-meta-grid">
           {sessionDetails.meta.map((item) => <div key={item.label}><span>{item.label}</span><strong>{item.value}</strong></div>)}
         </GlassCard>
-        <section className="section-stack"><SectionHeading title="Mục tiêu buổi tập" /><GlassCard><p className="body-copy">{sessionDetails.why}</p></GlassCard></section>
-        <section className="section-stack"><SectionHeading title="Bài tập" meta={`Khởi động · ${sessionDetails.warmupDurationMinutes} phút`} /><GlassCard padding="none"><div className="session-exercise-section"><ExerciseRows exercises={sessionDetails.warmup} compact /></div><div className="session-exercise-section"><div className="section-label">Bài chính · ~{sessionDetails.mainDurationMinutes} phút</div><ExerciseRows exercises={sessionDetails.mainExercises} /></div><div className="session-exercise-section"><div className="section-label">Thả lỏng · {sessionDetails.cooldownDurationMinutes} phút</div><p className="body-copy">{sessionDetails.cooldown}</p></div></GlassCard></section>
+        <section className="section-stack"><SectionHeading title={t('session:goal')} /><GlassCard><p className="body-copy"><span lang={sessionDetails.contentLanguage}>{sessionDetails.why}</span></p></GlassCard></section>
+        <section className="section-stack"><SectionHeading title={t('exercises')} meta={t('session:warmup', { duration: fmt.minutes(sessionDetails.warmupDurationMinutes) })} /><GlassCard padding="none"><div className="session-exercise-section"><ExerciseRows exercises={sessionDetails.warmup} compact /></div><div className="session-exercise-section"><div className="section-label">{t('session:main', { duration: fmt.minutes(sessionDetails.mainDurationMinutes) })}</div><ExerciseRows exercises={sessionDetails.mainExercises} contentLanguage={sessionDetails.contentLanguage} /></div><div className="session-exercise-section"><div className="section-label">{t('session:cooldown', { duration: fmt.minutes(sessionDetails.cooldownDurationMinutes) })}</div><p className="body-copy" lang={plan.context.preferredLanguage}>{sessionDetails.cooldown}</p></div></GlassCard></section>
         <GlassCard className="safety-card">
           <InfoCircle width={17} height={17} />
           <div className="safety-content">
-            <h2 className="safety-title">Lưu ý an toàn</h2>
-            <p>{sessionDetails.safety}</p>
+            <h2 className="safety-title">{t('session:safety')}</h2>
+            <p lang={plan.context.preferredLanguage}>{sessionDetails.safety}</p>
           </div>
         </GlassCard>
-        <section className="section-stack"><SectionHeading title="Ghi chú cho Concierge" /><GlassCard><textarea rows={3} value={note} onChange={(event) => { setNote(event.target.value); setSaved(false); }} placeholder={sessionDetails.notePlaceholder} /><button className="button button-secondary note-save" onClick={() => setSaved(true)}>Lưu ghi chú</button>{saved ? <span className="success-hint">Ghi chú đã lưu trong phiên mockup.</span> : null}</GlassCard></section>
-        <Link to="/concierge" className="wide-secondary-link"><ChatBubble width={17} height={17} />Hỏi Concierge</Link>
+        <section className="section-stack"><SectionHeading title={t('session:notes')} /><GlassCard><textarea rows={3} value={note} onChange={(event) => { setNote(event.target.value); setSaved(false); }} placeholder={sessionDetails.notePlaceholder} /><button className="button button-secondary note-save" onClick={() => setSaved(true)}>{t('session:saveNote')}</button>{saved ? <span className="success-hint">{t('session:saved')}</span> : null}</GlassCard></section>
+        <Link to="/concierge" className="wide-secondary-link"><ChatBubble width={17} height={17} />{t('session:ask')}</Link>
       </div>
     </AppShell>
   );

@@ -1,7 +1,9 @@
-import { useSyncExternalStore } from 'react';
+import { useMemo, useSyncExternalStore } from 'react';
 import { isTauri } from '@tauri-apps/api/core';
 import { commands } from '../bindings';
-import type { PlanData_Serialize } from '../bindings';
+import { displayPlan } from './demo';
+import { preferredLanguageKey, readLanguage } from '../i18n/config';
+import type { AppError, Language, PlanData_Serialize } from '../bindings';
 import {
   appCopy, guidanceItems, journeyWeeks, profileHabits, profileTraining, versions,
 } from '../mockData';
@@ -11,7 +13,7 @@ export type PlanData = PlanData_Serialize;
 export type PlanState =
   | { status: 'loading' }
   | { status: 'ready'; data: PlanData }
-  | { status: 'error'; error: string };
+  | { status: 'error'; error: AppError['kind'] };
 
 /**
  * Fixtures used only when the page runs outside Tauri (a plain browser). They come from
@@ -25,7 +27,7 @@ export function seedPlan(): PlanData {
     goal: appCopy.goal,
     activeVersion: versions.find((version) => version.active)?.id ?? '',
     versions,
-    context: { training: profileTraining, habits: profileHabits },
+    context: { preferredLanguage: readLanguage(preferredLanguageKey), training: profileTraining, habits: profileHabits },
   };
 }
 
@@ -52,7 +54,7 @@ export function loadPlan(): void {
     .then((data) => publish({ status: 'ready', data }))
     .catch((error: unknown) => publish({
       status: 'error',
-      error: error instanceof Error ? error.message : String(error),
+      error: errorKind(error),
     }));
 }
 
@@ -74,7 +76,13 @@ export function getPlanState(): PlanState {
 
 /** The stored plan, shared across screens. Starts loading on first use. */
 export function usePlan(): PlanState {
-  return useSyncExternalStore(subscribe, snapshot, snapshot);
+  const raw = useSyncExternalStore(subscribe, snapshot, snapshot);
+  return useMemo(() => raw.status === 'ready' ? { ...raw, data: displayPlan(raw.data) } : raw, [raw]);
+}
+
+export function usePreferredLanguage(): Language {
+  const state = useSyncExternalStore(subscribe, snapshot, snapshot);
+  return state.status === 'ready' ? state.data.context.preferredLanguage : 'vi';
 }
 
 /** Test hook: reset the module cache between cases. */
@@ -82,4 +90,19 @@ export function resetPlanStore(): void {
   state = { status: 'loading' };
   started = false;
   listeners.clear();
+}
+
+function errorKind(error: unknown): AppError['kind'] {
+  const kind = (error as Partial<AppError> | null)?.kind;
+  return kind === 'storage' || kind === 'locked' ? kind : 'query';
+}
+
+export async function setPreferredLanguage(language: Language) {
+  if (state.status !== 'ready') throw new Error('Plan unavailable');
+  if (isTauri()) await commands.setPreferredLanguage(language);
+  else localStorage.setItem(preferredLanguageKey, language);
+  const { data } = state;
+  publish({ status: 'ready', data: {
+    ...data, context: { ...data.context, preferredLanguage: language },
+  } });
 }

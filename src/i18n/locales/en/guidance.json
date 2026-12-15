@@ -1,0 +1,12 @@
+{
+  "details": "Guidance details",
+  "scope": "Scope",
+  "when": "When",
+  "effective": "Effective",
+  "version": "Part of",
+  "related": "Related workouts this week",
+  "why": "Why this guidance?",
+  "source": "Source:",
+  "retrieved": "Retrieved",
+  "versionLabel": "Journey version {{version}}"
+}

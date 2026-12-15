@@ -20,6 +20,7 @@ fn builder() -> Builder<tauri::Wry> {
         commands::get_context_items,
         commands::get_plan_versions,
         commands::save_context_item,
+        commands::set_preferred_language,
         commands::clear_context_items,
     ])
 }
@@ -129,7 +130,7 @@ mod tests {
         let session = today.workout.as_ref().expect("Monday session");
         assert_eq!(session.id, "upper-body-2026-12-14");
         assert_eq!(session.duration, 15);
-        assert_eq!(session.status.as_deref(), Some("Đã rút ngắn"));
+        assert_eq!(session.status.as_deref(), Some("shortened"));
         assert_eq!(session.exercises.len(), 3);
         assert_eq!(session.exercises[0].name, "Bodyweight Squat");
 
@@ -191,11 +192,26 @@ mod tests {
     }
 
     #[test]
+    fn language_follows_context_and_does_not_rewrite_content() {
+        use crate::models::Language;
+        let db = seeded();
+        assert_eq!(repo::generation_language(&db).unwrap(), Language::Vi);
+        repo::set_preferred_language(&db, Language::En).unwrap();
+        let plan = repo::plan_data(&db).unwrap();
+        assert_eq!(plan.context.preferred_language, Language::En);
+        assert_eq!(plan.guides[0].content_language, "vi");
+        repo::clear_context_items(&db).unwrap();
+        assert_eq!(repo::generation_language(&db).unwrap(), Language::Vi);
+        assert!(serde_json::from_str::<Language>(r#""invalid""#).is_err());
+    }
+
+    #[test]
     fn upserts_and_clears_context_items() {
         let connection = seeded();
         let saved = repo::save_context_item(
             &connection,
             &ContextItemInput {
+                id: "dinner_time".into(),
                 group: "habits".into(),
                 label: "Giờ ăn tối".into(),
                 value: "Thường khoảng 21:00".into(),

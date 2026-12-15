@@ -1,0 +1,12 @@
+{
+  "details": "Chi tiết hướng dẫn",
+  "scope": "Phạm vi áp dụng",
+  "when": "Khi nào",
+  "effective": "Hiệu lực",
+  "version": "Thuộc",
+  "related": "Đi kèm các buổi tuần này",
+  "why": "Vì sao có hướng dẫn này",
+  "source": "Nguồn:",
+  "retrieved": "Truy xuất",
+  "versionLabel": "Lộ trình phiên bản {{version}}"
+}

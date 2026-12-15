@@ -1,0 +1,13 @@
+{
+  "details": "Chi tiết buổi tập",
+  "goal": "Mục tiêu buổi tập",
+  "safety": "Lưu ý an toàn",
+  "notes": "Ghi chú cho Concierge",
+  "saveNote": "Lưu ghi chú",
+  "saved": "Ghi chú đã lưu trong phiên mockup.",
+  "ask": "Hỏi Concierge",
+  "placeholder": "Ghi chú cho Concierge (tùy chọn)",
+  "warmup": "Khởi động · {{duration}}",
+  "main": "Bài chính · ~{{duration}}",
+  "cooldown": "Thả lỏng · {{duration}}"
+}

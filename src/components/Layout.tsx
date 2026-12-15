@@ -1,19 +1,20 @@
+import { useLocale } from '../i18n';
 import type { ReactNode } from 'react';
 import { NavLink, Link, useNavigate } from 'react-router-dom';
 import { HomeSimple, Calendar, ChatBubble, ProfileCircle, ArrowLeft, EditPencil, ClockRotateRight } from 'iconoir-react';
 
 export type MainTab = 'today' | 'journey' | 'concierge' | 'profile';
 
-const navItems = [
-  { to: '/today', label: 'Hôm nay', Icon: HomeSimple },
-  { to: '/journey', label: 'Lộ trình', Icon: Calendar },
-  { to: '/concierge', label: 'Concierge', Icon: ChatBubble },
-  { to: '/profile', label: 'Hồ sơ', Icon: ProfileCircle },
-];
-
 export function BottomNav({ active }: { active: MainTab }) {
+  const { t } = useLocale();
+  const navItems = [
+    { to: '/today', label: t('today'), Icon: HomeSimple },
+    { to: '/journey', label: t('journey'), Icon: Calendar },
+    { to: '/concierge', label: 'Concierge', Icon: ChatBubble },
+    { to: '/profile', label: t('profile'), Icon: ProfileCircle },
+  ];
   return (
-    <nav className="bottom-nav" aria-label="Điều hướng chính">
+    <nav className="bottom-nav" aria-label={t('nav')}>
       {navItems.map(({ to, label, Icon }) => (
         <NavLink key={to} to={to} className={active === to.slice(1) ? 'nav-item active' : 'nav-item'}>
           <Icon width={21} height={21} strokeWidth={active === to.slice(1) ? 2 : 1.5} />
@@ -69,7 +70,7 @@ export function BackButton({ fallbackTo, children, className = 'back-link', labe
 export function PageHeader({
   title,
   backTo = '/journey',
-  backLabel = 'Quay lại',
+  backLabel,
   action,
   compact = false,
 }: {
@@ -79,9 +80,10 @@ export function PageHeader({
   action?: ReactNode;
   compact?: boolean;
 }) {
+  const { t } = useLocale();
   return (
     <header className={`page-header ${compact ? 'compact' : ''}`}>
-      <BackButton className="icon-button back-button" fallbackTo={backTo} label={backLabel}>
+      <BackButton className="icon-button back-button" fallbackTo={backTo} label={backLabel ?? t('back')}>
         <ArrowLeft width={22} height={22} />
       </BackButton>
       <h1>{title}</h1>
@@ -91,17 +93,19 @@ export function PageHeader({
 }
 
 export function JourneyEditActions() {
+  const { t } = useLocale();
   return (
     <div className="header-actions">
-      <Link className="icon-button" to="/versions" aria-label="Lịch sử phiên bản"><ClockRotateRight width={20} height={20} /></Link>
+      <Link className="icon-button" to="/versions" aria-label={t('versions')}><ClockRotateRight width={20} height={20} /></Link>
       <span className="active-version">v4</span>
     </div>
   );
 }
 
 export function EditAction() {
+  const { t } = useLocale();
   return (
-    <Link className="icon-button" to="/journey/edit" aria-label="Chỉnh sửa lộ trình">
+    <Link className="icon-button" to="/journey/edit" aria-label={t('editJourney')}>
       <EditPencil width={20} height={20} />
     </Link>
   );

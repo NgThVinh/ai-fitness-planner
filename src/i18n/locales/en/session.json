@@ -1,0 +1,13 @@
+{
+  "details": "Workout details",
+  "goal": "Workout goal",
+  "safety": "Safety notes",
+  "notes": "Notes for Concierge",
+  "saveNote": "Save note",
+  "saved": "Note saved for this preview session.",
+  "ask": "Ask Concierge",
+  "placeholder": "Note for Concierge (optional)",
+  "warmup": "Warm-up · {{duration}}",
+  "main": "Main set · ~{{duration}}",
+  "cooldown": "Cooldown · {{duration}}"
+}

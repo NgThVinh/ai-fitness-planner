@@ -1,3 +1,5 @@
+import { useLocale } from '../i18n';
+import { formatFor } from '../i18n/formatters';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Plus, EditPencil, ClockRotateRight } from 'iconoir-react';
@@ -10,39 +12,41 @@ export default function JourneyEditPage() {
 }
 
 function JourneyEditView({ plan }: { plan: PlanData }) {
+  const { t, language } = useLocale();
+  const fmt = formatFor(language);
   const week = plan.weeks[1];
   const editableSessions = (week?.days ?? []).flatMap((day) => day.workout ? [{
     id: day.workout.id,
-    day: day.workout.weekday,
+    day: fmt.weekday(day.workout.weekday),
     time: day.workout.time,
     title: day.workout.title,
-    meta: `${day.workout.time} · ${day.workout.duration} phút · ${day.workout.exercises.length} bài`,
+    meta: `${day.workout.time} · ${fmt.minutes(day.workout.duration)} · ${t('exerciseCount', { count: day.workout.exercises.length })}`,
     changed: false,
     change: '',
   }] : []);
   const editableGuidance = plan.guides.map(({ id, category, title, scope }) => ({ id, category, title, scope }));
   const phases = plan.weeks
     .filter((item, index, all) => all.findIndex((entry) => entry.phaseSequence === item.phaseSequence) === index)
-    .map((item) => ({ title: item.phase, meta: `${item.range} · ${item.phaseSequence < (week?.phaseSequence ?? 1) ? 'Đã qua theo lịch' : item.phaseSequence === week?.phaseSequence ? 'Đang diễn ra' : 'Sắp tới'}` }));
+    .map((item) => ({ title: fmt.phase(item), meta: `${fmt.range(item)} · ${item.phaseSequence < (week?.phaseSequence ?? 1) ? t('past') : item.phaseSequence === week?.phaseSequence ? t('current') : t('upcoming')}` }));
   const [tab, setTab] = useState<'schedule' | 'phases' | 'guidance'>('schedule');
   return (
     <AppShell showTabs={false}>
-      <div className="simple-topbar"><BackButton fallbackTo="/journey" className="topbar-text">Đóng</BackButton><h1>Chỉnh sửa lộ trình</h1><Link to="/versions" className="icon-button" aria-label="Lịch sử phiên bản"><ClockRotateRight width={20} height={20} /></Link></div>
+      <div className="simple-topbar"><BackButton fallbackTo="/journey" className="topbar-text">{t('close')}</BackButton><h1>{t('editJourney')}</h1><Link to="/versions" className="icon-button" aria-label={t('versions')}><ClockRotateRight width={20} height={20} /></Link></div>
       <div className="page-content child-page">
-        <div className="draft-banner"><StatusPill tone="warning">Bản nháp · dựa trên v4</StatusPill><p>Phiên bản v4 vẫn áp dụng cho đến khi bạn xác nhận.</p></div>
-        <div className="primary-tabs edit-tabs"><button className={tab === 'schedule' ? 'selected' : ''} onClick={() => setTab('schedule')}>Lịch tập</button><button className={tab === 'phases' ? 'selected' : ''} onClick={() => setTab('phases')}>Giai đoạn</button><button className={tab === 'guidance' ? 'selected' : ''} onClick={() => setTab('guidance')}>Hướng dẫn</button></div>
+        <div className="draft-banner"><StatusPill tone="warning">{t('draft')}</StatusPill><p>{t('editors:active')}</p></div>
+        <div className="primary-tabs edit-tabs"><button className={tab === 'schedule' ? 'selected' : ''} onClick={() => setTab('schedule')}>{t('schedule')}</button><button className={tab === 'phases' ? 'selected' : ''} onClick={() => setTab('phases')}>{t('phaseLabel')}</button><button className={tab === 'guidance' ? 'selected' : ''} onClick={() => setTab('guidance')}>{t('guidance')}</button></div>
 
-        {tab === 'schedule' ? <section className="section-stack"><SectionHeading title={week ? `Tuần ${week.week} · ${week.range}` : 'Lịch tập'} />
-          {editableSessions.map((item) => <GlassCard className={`editable-row-card ${item.changed ? 'changed' : ''}`} key={item.id}><div className="editable-row"><span className="day-bubble">{item.day}</span><div className="editable-copy"><strong>{item.title}</strong><span>{item.meta}</span>{item.change ? <small>{item.change}</small> : null}</div><Link to="/session/edit" className="small-edit-link"><EditPencil width={15} height={15} />Sửa</Link></div></GlassCard>)}
-          <button className="add-row-button"><Plus width={16} height={16} />Thêm buổi tập</button>
-          <GlassCard className="helper-note">Khi áp dụng, hệ thống kiểm tra trùng lịch, ngày nghỉ giữa các buổi và khung giờ rảnh của bạn.</GlassCard>
+        {tab === 'schedule' ? <section className="section-stack"><SectionHeading title={week ? `${t('week', { week: week.week })} · ${fmt.range(week)}` : t('schedule')} />
+          {editableSessions.map((item) => <GlassCard className={`editable-row-card ${item.changed ? 'changed' : ''}`} key={item.id}><div className="editable-row"><span className="day-bubble">{item.day}</span><div className="editable-copy"><strong>{item.title}</strong><span>{item.meta}</span>{item.change ? <small>{item.change}</small> : null}</div><Link to="/session/edit" className="small-edit-link"><EditPencil width={15} height={15} />{t('edit')}</Link></div></GlassCard>)}
+          <button className="add-row-button"><Plus width={16} height={16} />{t('editors:addSession')}</button>
+          <GlassCard className="helper-note">{t('editors:check')}</GlassCard>
         </section> : null}
 
-        {tab === 'phases' ? <section className="section-stack"><SectionHeading title="Các giai đoạn" />{phases.map((phase, index) => <GlassCard className="editable-row-card" key={phase.title}><div className="editable-row"><span className="phase-number">{index + 1}</span><div className="editable-copy"><strong>{phase.title}</strong><span>{phase.meta}</span></div>{index > 0 ? <Link to="/session/edit" className="small-edit-link"><EditPencil width={15} height={15} />Sửa</Link> : <StatusPill>Đã khóa</StatusPill>}</div></GlassCard>)}<button className="add-row-button"><Plus width={16} height={16} />Thêm giai đoạn</button><GlassCard className="helper-note">Đổi giai đoạn là thay đổi cấu trúc lộ trình — bạn sẽ xem lại toàn bộ trước khi áp dụng.</GlassCard></section> : null}
+        {tab === 'phases' ? <section className="section-stack"><SectionHeading title={t('phases')} />{phases.map((phase, index) => <GlassCard className="editable-row-card" key={phase.title}><div className="editable-row"><span className="phase-number">{index + 1}</span><div className="editable-copy"><strong>{phase.title}</strong><span>{phase.meta}</span></div>{index > 0 ? <Link to="/session/edit" className="small-edit-link"><EditPencil width={15} height={15} />{t('edit')}</Link> : <StatusPill>{t('editors:locked')}</StatusPill>}</div></GlassCard>)}<button className="add-row-button"><Plus width={16} height={16} />{t('editors:addPhase')}</button><GlassCard className="helper-note">{t('editors:phaseChange')}</GlassCard></section> : null}
 
-        {tab === 'guidance' ? <section className="section-stack"><SectionHeading title="Hướng dẫn sinh hoạt" />{editableGuidance.map((item) => <GlassCard className="editable-row-card" key={item.id}><div className="editable-copy"><span>{item.category} · {item.scope}</span><strong>{item.title}</strong></div><Link to="/session/edit" className="small-edit-link"><EditPencil width={15} height={15} />Sửa</Link></GlassCard>)}<button className="add-row-button"><Plus width={16} height={16} />Thêm hướng dẫn</button><GlassCard className="helper-note">Muốn có nội dung kèm nguồn tham khảo? <Link to="/concierge">Nhờ Concierge gợi ý</Link>.</GlassCard></section> : null}
+        {tab === 'guidance' ? <section className="section-stack"><SectionHeading title={t('lifestyle')} />{editableGuidance.map((item) => <GlassCard className="editable-row-card" key={item.id}><div className="editable-copy"><span>{fmt.label(item.category)} · {item.scope}</span><strong>{item.title}</strong></div><Link to="/session/edit" className="small-edit-link"><EditPencil width={15} height={15} />{t('edit')}</Link></GlassCard>)}<button className="add-row-button"><Plus width={16} height={16} />{t('editors:addGuide')}</button><GlassCard className="helper-note">{t('editors:sources')} <Link to="/concierge">{t('editors:ask')}</Link>.</GlassCard></section> : null}
 
-        <div className="draft-bottom-bar"><div><strong>2 thay đổi</strong><span>chưa áp dụng</span></div><Link to="/draft-review" className="button button-primary">Xem lại &amp; áp dụng</Link></div>
+        <div className="draft-bottom-bar"><div><strong>{t('editors:changes')}</strong><span>{t('editors:pending')}</span></div><Link to="/draft-review" className="button button-primary">{t('editors:review')}</Link></div>
       </div>
     </AppShell>
   );

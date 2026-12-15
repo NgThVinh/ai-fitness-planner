@@ -1,0 +1,8 @@
+{
+  "loading": "Đang tải lộ trình…",
+  "failed": "Không tải được lộ trình",
+  "storage": "Không thể mở dữ liệu đã lưu.",
+  "query": "Không thể đọc dữ liệu. Vui lòng thử lại.",
+  "locked": "Dữ liệu đang được sử dụng. Vui lòng thử lại.",
+  "save": "Không thể lưu ngôn ngữ. Vui lòng thử lại."
+}

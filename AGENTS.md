@@ -56,4 +56,6 @@ Pull requests should explain the change, reference affected PRD sections and rel
 
 ## Architecture & Data Handling
 
+Keep interface text in typed Vietnamese and English resources. Use stable domain identifiers and structured dates and quantities. AI content follows `UserContext.preferredLanguage` independently of the interface. Preserve original user text and the language of saved content.
+
 Keep Journey planning and user context separate from the AI conversation module; the MVP proposes running that module within the backend. Preserve voluntary tracking and confirmation for major plan changes. Use synthetic examples and keep credentials and personal health data out of committed files.

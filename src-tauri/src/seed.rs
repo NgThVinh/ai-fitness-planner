@@ -75,8 +75,8 @@ fn insert_all(connection: &Connection) -> Result<(), AppError> {
     for (position, version) in seed.versions.iter().enumerate() {
         connection
             .execute(
-                "INSERT INTO plan_version (id, period, status, title, by, active, position)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+                "INSERT INTO plan_version (id, period, status, title, by, active, position, content_language, demo)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
                 params![
                     version.id,
                     version.period,
@@ -84,7 +84,8 @@ fn insert_all(connection: &Connection) -> Result<(), AppError> {
                     version.title,
                     version.by,
                     version.active.unwrap_or(false),
-                    position as i64
+                    position as i64,
+                    version.content_language, version.demo
                 ],
             )
             .map_err(map)?;
@@ -94,16 +95,17 @@ fn insert_all(connection: &Connection) -> Result<(), AppError> {
         let week_id = format!("{active_version}-w{}", week.week);
         connection
             .execute(
-                "INSERT INTO journey_week (id, version_id, week, range, phase, phase_sequence, position)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+                "INSERT INTO journey_week (id, version_id, week, range, phase, phase_sequence, position, content_language, demo)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
                 params![
                     week_id,
                     active_version,
                     week.week,
-                    week.range,
+                    "",
                     week.phase,
                     week.phase_sequence,
-                    week_position as i64
+                    week_position as i64,
+                    week.content_language, week.demo
                 ],
             )
             .map_err(map)?;
@@ -112,8 +114,8 @@ fn insert_all(connection: &Connection) -> Result<(), AppError> {
             if let Some(session) = &entry.workout {
                 connection
                     .execute(
-                        "INSERT INTO workout (id, version_id, weekday, date, title, time, duration, location, meta, status, summary)
-                         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)",
+                        "INSERT INTO workout (id, version_id, weekday, date, title, time, duration, location, meta, status, summary, content_language, demo)
+                         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)",
                         params![
                             session.id,
                             active_version,
@@ -123,9 +125,10 @@ fn insert_all(connection: &Connection) -> Result<(), AppError> {
                             session.time,
                             session.duration,
                             session.location,
-                            session.meta,
+                            "",
                             session.status,
-                            session.summary
+                            session.summary,
+                            session.content_language, session.demo
                         ],
                     )
                     .map_err(map)?;
@@ -133,17 +136,18 @@ fn insert_all(connection: &Connection) -> Result<(), AppError> {
                 for (exercise_position, exercise) in session.exercises.iter().enumerate() {
                     connection
                         .execute(
-                            "INSERT INTO exercise (id, workout_id, position, slug, name, dose, note, description)
-                             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
+                            "INSERT INTO exercise (id, workout_id, position, slug, name, dose, note, description, sets, repetitions, duration_seconds, per_side)
+                             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)",
                             params![
                                 format!("{}-{}", session.id, exercise.id),
                                 session.id,
                                 exercise_position as i64,
                                 exercise.id,
                                 exercise.name,
-                                exercise.dose,
+                                exercise.dose.as_deref().unwrap_or_default(),
                                 exercise.note,
-                                exercise.description
+                                exercise.description,
+                                exercise.sets, exercise.repetitions, exercise.duration_seconds, exercise.per_side
                             ],
                         )
                         .map_err(map)?;
@@ -159,7 +163,7 @@ fn insert_all(connection: &Connection) -> Result<(), AppError> {
                         week_id,
                         day_position as i64,
                         entry.weekday,
-                        entry.weekday_long,
+                        "",
                         entry.date,
                         entry.day_number,
                         entry.workout.as_ref().map(|session| session.id.clone())
@@ -179,8 +183,7 @@ fn insert_all(connection: &Connection) -> Result<(), AppError> {
                 "INSERT INTO guidance_item (
                     id, version_id, position, category, title, scope, timing, priority, applicability,
                     phase_sequences, day_offset, description, phase,
-                    source_name, source_url, source_retrieved_at, source_review_status
-                 ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17)",
+                    source_name, source_url, source_retrieved_at, source_review_status, content_language, demo) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19)",
                 params![
                     guide.id,
                     active_version,
@@ -198,7 +201,8 @@ fn insert_all(connection: &Connection) -> Result<(), AppError> {
                     guide.source.as_ref().map(|source| source.name.clone()),
                     guide.source.as_ref().map(|source| source.url.clone()),
                     guide.source.as_ref().map(|source| source.retrieved_at.clone()),
-                    guide.source.as_ref().map(|source| source.review_status.clone())
+                    guide.source.as_ref().map(|source| source.review_status.clone()),
+                    guide.content_language, guide.demo
                 ],
             )
             .map_err(map)?;
@@ -210,7 +214,7 @@ fn insert_all(connection: &Connection) -> Result<(), AppError> {
                 "INSERT INTO context_item (id, group_name, position, label, value, origin, updated_at)
                  VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
                 params![
-                    format!("{}-{}", item.group, item.label),
+                    item.id,
                     item.group,
                     position as i64,
                     item.label,
@@ -238,9 +242,9 @@ fn insert_all(connection: &Connection) -> Result<(), AppError> {
 /// back into the same variant.
 pub fn priority_key(value: Priority) -> &'static str {
     match value {
-        Priority::Important => "Quan trọng",
-        Priority::Recommended => "Khuyến nghị",
-        Priority::Optional => "Tùy chọn",
+        Priority::Important => "important",
+        Priority::Recommended => "recommended",
+        Priority::Optional => "optional",
     }
 }
 
@@ -256,8 +260,8 @@ pub fn applicability_key(value: Applicability) -> &'static str {
 
 pub fn origin_key(value: ContextOrigin) -> &'static str {
     match value {
-        ContextOrigin::Declared => "Bạn khai báo",
-        ContextOrigin::AiConfirmed => "AI · đã xác nhận",
-        ContextOrigin::Inferred => "Hệ thống suy luận",
+        ContextOrigin::Declared => "declared",
+        ContextOrigin::AiConfirmed => "ai_confirmed",
+        ContextOrigin::Inferred => "inferred",
     }
 }

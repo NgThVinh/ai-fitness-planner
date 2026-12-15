@@ -106,7 +106,7 @@ static MIGRATION_LIST: &[M<'static>] = &[M::up(
         value TEXT NOT NULL
     );
     "#,
-)];
+), M::up(include_str!("localization.sql"))];
 
 const MIGRATIONS: Migrations<'static> = Migrations::from_slice(MIGRATION_LIST);
 
@@ -162,6 +162,34 @@ pub fn migrate(connection: &mut Connection) -> Result<(), AppError> {
 #[cfg(test)]
 mod tests {
     use super::MIGRATIONS;
+
+    #[test]
+    fn upgrades_preview_without_reseeding_or_overwriting_edits() {
+        let mut db = rusqlite::Connection::open_in_memory().unwrap();
+        MIGRATIONS.to_version(&mut db, 1).unwrap();
+        db.execute_batch("
+            INSERT INTO app_setting VALUES ('active_version', 'v4'), ('goal', 'My goal');
+            INSERT INTO plan_version VALUES ('v4','custom','Đang áp dụng','edited','me',1,0);
+            INSERT INTO journey_week VALUES ('v4-w4','v4',4,'','custom phase',4,0);
+            INSERT INTO workout VALUES ('week4-full','v4','T6','1/1','edited','08:00',42,'Park','',NULL,NULL);
+            INSERT INTO journey_day VALUES ('day','v4-w4',4,'T6','Thứ Sáu','1/1',1,'week4-full');
+            INSERT INTO exercise VALUES ('plank','week4-full',0,'plank','Plank','2 × 30 giây',NULL,NULL),
+                ('custom','week4-full',1,'custom','Custom','until ready',NULL,NULL);
+            INSERT INTO context_item VALUES ('habits-Giờ ăn tối','habits',0,'Giờ ăn tối','19:15','Bạn khai báo',NULL);
+        ").unwrap();
+        super::migrate(&mut db).unwrap();
+        let plan = crate::repo::plan_data(&db).unwrap();
+        assert_eq!(plan.goal, "My goal");
+        assert_eq!(plan.context.habits[0].id, "dinner_time");
+        assert_eq!(plan.context.habits[0].value, "19:15");
+        assert_eq!(plan.versions[0].status, "active");
+        let session = plan.weeks[0].days[0].workout.as_ref().unwrap();
+        assert_eq!(session.date, "2027-01-01");
+        assert_eq!(session.weekday, 5);
+        assert_eq!(session.title, "edited");
+        assert_eq!(session.exercises[0].duration_seconds, Some(30));
+        assert_eq!(session.exercises[1].dose.as_deref(), Some("until ready"));
+    }
 
     #[test]
     fn migrations_are_valid() {

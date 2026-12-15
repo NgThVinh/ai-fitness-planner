@@ -5,14 +5,14 @@ use rusqlite::{params, Connection, OptionalExtension, Row};
 use crate::models::{
     Applicability, AppError, ContextGroups, ContextItem, ContextItemInput, ContextOrigin, Exercise,
     GuidanceItem, GuidanceSource, JourneyData, JourneyDay, JourneyVersion, JourneyWeek, PlanData,
-    Priority, Workout,
+    Language, Priority, Workout,
 };
 use crate::seed::origin_key;
 
 fn parse_priority(value: &str) -> Priority {
     match value {
-        "Quan trọng" => Priority::Important,
-        "Tùy chọn" => Priority::Optional,
+        "important" => Priority::Important,
+        "optional" => Priority::Optional,
         _ => Priority::Recommended,
     }
 }
@@ -29,8 +29,8 @@ fn parse_applicability(value: &str) -> Applicability {
 
 fn parse_origin(value: &str) -> ContextOrigin {
     match value {
-        "AI · đã xác nhận" => ContextOrigin::AiConfirmed,
-        "Hệ thống suy luận" => ContextOrigin::Inferred,
+        "ai_confirmed" => ContextOrigin::AiConfirmed,
+        "inferred" => ContextOrigin::Inferred,
         _ => ContextOrigin::Declared,
     }
 }
@@ -48,7 +48,7 @@ fn setting(connection: &Connection, key: &str) -> Result<String, AppError> {
 fn exercises(connection: &Connection, workout_id: &str) -> Result<Vec<Exercise>, AppError> {
     let mut statement = connection
         .prepare(
-            "SELECT slug, name, dose, note, description FROM exercise
+            "SELECT slug, name, NULLIF(dose, ''), note, description, sets, repetitions, duration_seconds, per_side FROM exercise
              WHERE workout_id = ?1 ORDER BY position",
         )
         .map_err(|error| AppError::Query(format!("Không chuẩn bị được truy vấn exercise: {error}")))?;
@@ -60,6 +60,10 @@ fn exercises(connection: &Connection, workout_id: &str) -> Result<Vec<Exercise>,
                 dose: row.get(2)?,
                 note: row.get(3)?,
                 description: row.get(4)?,
+                sets: row.get(5)?,
+                repetitions: row.get(6)?,
+                duration_seconds: row.get(7)?,
+                per_side: row.get(8)?,
             })
         })
         .map_err(|error| AppError::Query(format!("Không đọc được exercise: {error}")))?;
@@ -76,7 +80,8 @@ fn workout_row(row: &Row<'_>) -> rusqlite::Result<Workout> {
         time: row.get("time")?,
         duration: row.get("duration")?,
         location: row.get("location")?,
-        meta: row.get("meta")?,
+        content_language: row.get("content_language")?,
+        demo: row.get("demo")?,
         status: row.get("status")?,
         summary: row.get("summary")?,
         exercises: Vec::new(),
@@ -86,7 +91,7 @@ fn workout_row(row: &Row<'_>) -> rusqlite::Result<Workout> {
 fn workout(connection: &Connection, id: &str) -> Result<Option<Workout>, AppError> {
     let found = connection
         .query_row(
-            "SELECT id, weekday, date, title, time, duration, location, meta, status, summary
+            "SELECT id, CAST(weekday AS INTEGER) AS weekday, date, title, time, duration, location, status, summary, content_language, demo
              FROM workout WHERE id = ?1",
             params![id],
             workout_row,
@@ -106,7 +111,7 @@ fn workout(connection: &Connection, id: &str) -> Result<Option<Workout>, AppErro
 fn weeks(connection: &Connection, version_id: &str) -> Result<Vec<JourneyWeek>, AppError> {
     let mut statement = connection
         .prepare(
-            "SELECT id, week, range, phase, phase_sequence FROM journey_week
+            "SELECT id, week, content_language, phase, phase_sequence, demo FROM journey_week
              WHERE version_id = ?1 ORDER BY position",
         )
         .map_err(|error| AppError::Query(format!("Không chuẩn bị được truy vấn journey_week: {error}")))?;
@@ -116,7 +121,8 @@ fn weeks(connection: &Connection, version_id: &str) -> Result<Vec<JourneyWeek>, 
                 row.get::<_, String>(0)?,
                 JourneyWeek {
                     week: row.get(1)?,
-                    range: row.get(2)?,
+                    content_language: row.get(2)?,
+                    demo: row.get(5)?,
                     phase: row.get(3)?,
                     phase_sequence: row.get(4)?,
                     days: Vec::new(),
@@ -138,7 +144,7 @@ fn weeks(connection: &Connection, version_id: &str) -> Result<Vec<JourneyWeek>, 
 fn days(connection: &Connection, week_id: &str) -> Result<Vec<JourneyDay>, AppError> {
     let mut statement = connection
         .prepare(
-            "SELECT weekday, weekday_long, date, day_number, workout_id FROM journey_day
+            "SELECT CAST(weekday AS INTEGER), weekday_long, date, day_number, workout_id FROM journey_day
              WHERE week_id = ?1 ORDER BY position",
         )
         .map_err(|error| AppError::Query(format!("Không chuẩn bị được truy vấn journey_day: {error}")))?;
@@ -147,7 +153,6 @@ fn days(connection: &Connection, week_id: &str) -> Result<Vec<JourneyDay>, AppEr
             Ok((
                 JourneyDay {
                     weekday: row.get(0)?,
-                    weekday_long: row.get(1)?,
                     date: row.get(2)?,
                     day_number: row.get(3)?,
                     workout: None,
@@ -174,7 +179,7 @@ fn guides(connection: &Connection, version_id: &str) -> Result<Vec<GuidanceItem>
         .prepare(
             "SELECT id, category, title, scope, timing, priority, applicability, phase_sequences,
                     day_offset, description, phase, source_name, source_url, source_retrieved_at,
-                    source_review_status
+                    source_review_status, content_language, demo
              FROM guidance_item WHERE version_id = ?1 ORDER BY position",
         )
         .map_err(|error| AppError::Query(format!("Không chuẩn bị được truy vấn guidance_item: {error}")))?;
@@ -185,6 +190,8 @@ fn guides(connection: &Connection, version_id: &str) -> Result<Vec<GuidanceItem>
             Ok(GuidanceItem {
                 id: row.get(0)?,
                 category: row.get(1)?,
+                content_language: row.get(15)?,
+                demo: row.get(16)?,
                 title: row.get(2)?,
                 scope: row.get(3)?,
                 timing: row.get(4)?,
@@ -230,6 +237,7 @@ pub fn plan_data(connection: &Connection) -> Result<PlanData, AppError> {
         active_version: journey.active_version,
         versions: plan_versions(connection)?,
         context: ContextGroups {
+            preferred_language: generation_language(connection)?,
             training: context_items(connection, Some("training"))?,
             habits: context_items(connection, Some("habits"))?,
         },
@@ -239,7 +247,7 @@ pub fn plan_data(connection: &Connection) -> Result<PlanData, AppError> {
 pub fn context_items(connection: &Connection, group: Option<&str>) -> Result<Vec<ContextItem>, AppError> {
     let mut statement = connection
         .prepare(
-            "SELECT label, value, origin, updated_at FROM context_item
+            "SELECT label, value, origin, updated_at, id FROM context_item
              WHERE (?1 IS NULL OR group_name = ?1) ORDER BY group_name, position",
         )
         .map_err(|error| AppError::Query(format!("Không chuẩn bị được truy vấn context_item: {error}")))?;
@@ -247,6 +255,7 @@ pub fn context_items(connection: &Connection, group: Option<&str>) -> Result<Vec
         .query_map(params![group], |row| {
             Ok(ContextItem {
                 label: row.get(0)?,
+                id: row.get(4)?,
                 value: row.get(1)?,
                 origin: parse_origin(&row.get::<_, String>(2)?),
                 updated_at: row.get(3)?,
@@ -260,7 +269,7 @@ pub fn context_items(connection: &Connection, group: Option<&str>) -> Result<Vec
 pub fn plan_versions(connection: &Connection) -> Result<Vec<JourneyVersion>, AppError> {
     let mut statement = connection
         .prepare(
-            "SELECT id, period, status, title, by, active FROM plan_version ORDER BY position",
+            "SELECT id, period, status, title, by, active, content_language, demo FROM plan_version ORDER BY position",
         )
         .map_err(|error| AppError::Query(format!("Không chuẩn bị được truy vấn plan_version: {error}")))?;
     let rows = statement
@@ -272,6 +281,8 @@ pub fn plan_versions(connection: &Connection) -> Result<Vec<JourneyVersion>, App
                 title: row.get(3)?,
                 by: row.get(4)?,
                 active: row.get(5)?,
+                content_language: row.get(6)?,
+                demo: row.get(7)?,
             })
         })
         .map_err(|error| AppError::Query(format!("Không đọc được plan_version: {error}")))?;
@@ -279,9 +290,9 @@ pub fn plan_versions(connection: &Connection) -> Result<Vec<JourneyVersion>, App
         .map_err(|error| AppError::Query(format!("Không đọc được plan_version: {error}")))
 }
 
-/// Upsert a context item, keyed by group + label so re-confirming a habit updates it in place.
+/// Upsert a context item, keyed by its stable identifier so re-confirming a habit updates it in place.
 pub fn save_context_item(connection: &Connection, input: &ContextItemInput) -> Result<ContextItem, AppError> {
-    let id = format!("{}-{}", input.group, input.label);
+    let id = &input.id;
     let position: i64 = connection
         .query_row(
             "SELECT COALESCE(MAX(position), -1) + 1 FROM context_item WHERE group_name = ?1",
@@ -309,6 +320,7 @@ pub fn save_context_item(connection: &Connection, input: &ContextItemInput) -> R
         .map_err(|error| AppError::Query(format!("Không lưu được context_item: {error}")))?;
 
     Ok(ContextItem {
+        id: input.id.clone(),
         label: input.label.clone(),
         value: input.value.clone(),
         origin: input.origin,
@@ -318,8 +330,36 @@ pub fn save_context_item(connection: &Connection, input: &ContextItemInput) -> R
 
 /// Delete every stored context item. Returns how many rows were removed.
 pub fn clear_context_items(connection: &Connection) -> Result<u32, AppError> {
-    let removed = connection
+    let transaction = connection.unchecked_transaction().map_err(|e| AppError::Query(e.to_string()))?;
+    let removed = transaction
         .execute("DELETE FROM context_item", [])
         .map_err(|error| AppError::Query(format!("Không xóa được context_item: {error}")))?;
+    transaction.execute("DELETE FROM context_preference", [])
+        .map_err(|e| AppError::Query(e.to_string()))?;
+    transaction.commit().map_err(|e| AppError::Query(e.to_string()))?;
     Ok(removed as u32)
+}
+
+/// All generators resolve this at request creation. UI locale and chat text are not inputs.
+pub fn generation_language(connection: &Connection) -> Result<Language, AppError> {
+    let tag: Option<String> = connection.query_row(
+        "SELECT preferred_language FROM context_preference WHERE id = 1", [], |row| row.get(0)
+    ).optional().map_err(|e| AppError::Query(e.to_string()))?;
+    Ok(match tag.as_deref() {
+        Some("en") => Language::En,
+        _ => Language::Vi,
+    })
+}
+
+pub fn set_preferred_language(connection: &Connection, language: Language) -> Result<Language, AppError> {
+    let tag = match language {
+        Language::Vi => "vi",
+        Language::En => "en",
+    };
+    connection.execute(
+        "INSERT INTO context_preference (id, preferred_language) VALUES (1, ?1)
+         ON CONFLICT(id) DO UPDATE SET preferred_language = excluded.preferred_language",
+        [tag],
+    ).map_err(|e| AppError::Query(e.to_string()))?;
+    Ok(language)
 }

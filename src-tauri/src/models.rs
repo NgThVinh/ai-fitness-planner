@@ -13,11 +13,11 @@ use specta::Type;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
 pub enum Priority {
-    #[serde(rename = "Quan trọng")]
+    #[serde(rename = "important")]
     Important,
-    #[serde(rename = "Khuyến nghị")]
+    #[serde(rename = "recommended")]
     Recommended,
-    #[serde(rename = "Tùy chọn")]
+    #[serde(rename = "optional")]
     Optional,
 }
 
@@ -33,11 +33,11 @@ pub enum Applicability {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
 pub enum ContextOrigin {
-    #[serde(rename = "Bạn khai báo")]
+    #[serde(rename = "declared")]
     Declared,
-    #[serde(rename = "AI · đã xác nhận")]
+    #[serde(rename = "ai_confirmed")]
     AiConfirmed,
-    #[serde(rename = "Hệ thống suy luận")]
+    #[serde(rename = "inferred")]
     Inferred,
 }
 
@@ -46,7 +46,21 @@ pub enum ContextOrigin {
 pub struct Exercise {
     pub id: String,
     pub name: String,
-    pub dose: String,
+    #[specta(optional)]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub dose: Option<String>,
+    #[specta(optional)]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sets: Option<u32>,
+    #[specta(optional)]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub repetitions: Option<u32>,
+    #[specta(optional)]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub duration_seconds: Option<u32>,
+    #[specta(optional)]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub per_side: Option<bool>,
     #[specta(optional)]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub note: Option<String>,
@@ -58,14 +72,15 @@ pub struct Exercise {
 #[derive(Debug, Clone, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Workout {
+    pub content_language: String,
+    pub demo: bool,
     pub id: String,
-    pub weekday: String,
+    pub weekday: u8,
     pub date: String,
     pub title: String,
     pub time: String,
     pub duration: u32,
     pub location: String,
-    pub meta: String,
     #[specta(optional)]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub status: Option<String>,
@@ -87,6 +102,8 @@ pub struct GuidanceSource {
 #[derive(Debug, Clone, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct GuidanceItem {
+    pub content_language: String,
+    pub demo: bool,
     pub id: String,
     pub category: String,
     pub title: String,
@@ -114,8 +131,7 @@ pub struct GuidanceItem {
 #[derive(Debug, Clone, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct JourneyDay {
-    pub weekday: String,
-    pub weekday_long: String,
+    pub weekday: u8,
     pub date: String,
     pub day_number: u32,
     #[specta(optional)]
@@ -126,8 +142,9 @@ pub struct JourneyDay {
 #[derive(Debug, Clone, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct JourneyWeek {
+    pub content_language: String,
+    pub demo: bool,
     pub week: u32,
-    pub range: String,
     pub phase: String,
     pub phase_sequence: u32,
     pub days: Vec<JourneyDay>,
@@ -136,6 +153,7 @@ pub struct JourneyWeek {
 #[derive(Debug, Clone, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct ContextItem {
+    pub id: String,
     pub label: String,
     pub value: String,
     pub origin: ContextOrigin,
@@ -147,6 +165,8 @@ pub struct ContextItem {
 #[derive(Debug, Clone, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct JourneyVersion {
+    pub content_language: String,
+    pub demo: bool,
     pub id: String,
     pub period: String,
     pub status: String,
@@ -171,6 +191,7 @@ pub struct JourneyData {
 #[derive(Debug, Clone, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct ContextItemInput {
+    pub id: String,
     pub group: String,
     pub label: String,
     pub value: String,
@@ -180,10 +201,20 @@ pub struct ContextItemInput {
     pub updated_at: Option<String>,
 }
 
+/// BCP 47 tags currently supported by the generation provider (bundled fixtures).
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "lowercase")]
+pub enum Language {
+    #[default]
+    Vi,
+    En,
+}
+
 /// Stored context split into the two groups the Profile screen renders.
 #[derive(Debug, Clone, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct ContextGroups {
+    pub preferred_language: Language,
     pub training: Vec<ContextItem>,
     pub habits: Vec<ContextItem>,
 }

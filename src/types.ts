@@ -3,32 +3,40 @@
  * same shapes to `src/bindings.ts`; `tests/contract.test.ts` keeps the two in sync.
  */
 
-export type Priority = 'Quan trọng' | 'Khuyến nghị' | 'Tùy chọn';
-export type ContextOrigin = 'Bạn khai báo' | 'AI · đã xác nhận' | 'Hệ thống suy luận';
+export type Priority = 'important' | 'recommended' | 'optional';
+export type ContextOrigin = 'declared' | 'ai_confirmed' | 'inferred';
+
+export interface GeneratedContent {
+  contentLanguage: string;
+  demo: boolean;
+}
 
 export interface Exercise {
   id: string;
   name: string;
-  dose: string;
+  dose?: string;
+  sets?: number;
+  repetitions?: number;
+  durationSeconds?: number;
+  perSide?: boolean;
   note?: string;
   description?: string;
 }
 
-export interface Workout {
+export interface Workout extends GeneratedContent {
   id: string;
-  weekday: string;
+  weekday: number;
   date: string;
   title: string;
   time: string;
   duration: number;
   location: string;
-  meta: string;
   status?: string;
   summary?: string;
   exercises: Exercise[];
 }
 
-export interface GuidanceItem {
+export interface GuidanceItem extends GeneratedContent {
   id: string;
   category: string;
   title: string;
@@ -49,29 +57,28 @@ export interface GuidanceItem {
 }
 
 export interface JourneyDay {
-  weekday: string;
-  weekdayLong: string;
+  weekday: number;
   date: string;
   dayNumber: number;
   workout?: Workout;
 }
 
-export interface JourneyWeek {
+export interface JourneyWeek extends GeneratedContent {
   week: number;
-  range: string;
   phase: string;
   phaseSequence: number;
   days: JourneyDay[];
 }
 
 export interface ContextItem {
+  id: string;
   label: string;
   value: string;
   origin: ContextOrigin;
   updatedAt?: string;
 }
 
-export interface JourneyVersion {
+export interface JourneyVersion extends GeneratedContent {
   id: string;
   period: string;
   status: string;
@@ -81,6 +88,7 @@ export interface JourneyVersion {
 }
 
 export interface ChatMessage {
+  contentLanguage?: string;
   id: string;
   sender: 'user' | 'assistant';
   text: string;

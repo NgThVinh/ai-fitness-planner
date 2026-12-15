@@ -10,7 +10,7 @@ use rusqlite::Connection;
 use tauri::State;
 
 use crate::db::Db;
-use crate::models::{AppError, ContextItem, ContextItemInput, JourneyData, JourneyVersion, PlanData};
+use crate::models::{AppError, ContextItem, ContextItemInput, JourneyData, JourneyVersion, Language, PlanData};
 use crate::repo;
 
 fn lock(connection: &std::sync::Mutex<Connection>) -> Result<MutexGuard<'_, Connection>, AppError> {
@@ -74,4 +74,9 @@ pub async fn save_context_item(
 #[tauri::command]
 pub async fn clear_context_items(state: State<'_, Db>) -> Result<u32, AppError> {
     blocking(state, repo::clear_context_items).await
+}
+
+#[tauri::command]
+pub async fn set_preferred_language(state: State<'_, Db>, language: Language) -> Result<Language, AppError> {
+    blocking(state, move |connection| repo::set_preferred_language(connection, language)).await
 }

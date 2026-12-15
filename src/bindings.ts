@@ -11,6 +11,7 @@ export const commands = {
 	getContextItems: (group: string | null, options?: InvokeOptions) => __TAURI_INVOKE<ContextItem_Serialize[]>("get_context_items", { group }, options),
 	getPlanVersions: (options?: InvokeOptions) => __TAURI_INVOKE<JourneyVersion_Serialize[]>("get_plan_versions", undefined, options),
 	saveContextItem: (input: ContextItemInput_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<ContextItem_Serialize>("save_context_item", { input }, options),
+	setPreferredLanguage: (language: Language, options?: InvokeOptions) => __TAURI_INVOKE<Language>("set_preferred_language", { language }, options),
 	clearContextItems: (options?: InvokeOptions) => __TAURI_INVOKE<number>("clear_context_items", undefined, options),
 };
 
@@ -70,12 +71,14 @@ export type ContextGroups = ContextGroups_Serialize | ContextGroups_Deserialize;
 
 /**  Stored context split into the two groups the Profile screen renders. */
 export type ContextGroups_Deserialize = {
+	preferredLanguage: Language,
 	training: ContextItem_Deserialize[],
 	habits: ContextItem_Deserialize[],
 };
 
 /**  Stored context split into the two groups the Profile screen renders. */
 export type ContextGroups_Serialize = {
+	preferredLanguage: Language,
 	training: ContextItem_Serialize[],
 	habits: ContextItem_Serialize[],
 };
@@ -85,6 +88,7 @@ export type ContextItem = ContextItem_Serialize | ContextItem_Deserialize;
 export type ContextItemInput = ContextItemInput_Serialize | ContextItemInput_Deserialize;
 
 export type ContextItemInput_Deserialize = {
+	id: string,
 	group: string,
 	label: string,
 	value: string,
@@ -93,6 +97,7 @@ export type ContextItemInput_Deserialize = {
 };
 
 export type ContextItemInput_Serialize = {
+	id: string,
 	group: string,
 	label: string,
 	value: string,
@@ -101,6 +106,7 @@ export type ContextItemInput_Serialize = {
 };
 
 export type ContextItem_Deserialize = {
+	id: string,
 	label: string,
 	value: string,
 	origin: ContextOrigin,
@@ -108,20 +114,25 @@ export type ContextItem_Deserialize = {
 };
 
 export type ContextItem_Serialize = {
+	id: string,
 	label: string,
 	value: string,
 	origin: ContextOrigin,
 	updatedAt?: string,
 };
 
-export type ContextOrigin = "Bạn khai báo" | "AI · đã xác nhận" | "Hệ thống suy luận";
+export type ContextOrigin = "declared" | "ai_confirmed" | "inferred";
 
 export type Exercise = Exercise_Serialize | Exercise_Deserialize;
 
 export type Exercise_Deserialize = {
 	id: string,
 	name: string,
-	dose: string,
+	dose?: string | null,
+	sets?: number | null,
+	repetitions?: number | null,
+	durationSeconds?: number | null,
+	perSide?: boolean | null,
 	note?: string | null,
 	description?: string | null,
 };
@@ -129,7 +140,11 @@ export type Exercise_Deserialize = {
 export type Exercise_Serialize = {
 	id: string,
 	name: string,
-	dose: string,
+	dose?: string,
+	sets?: number,
+	repetitions?: number,
+	durationSeconds?: number,
+	perSide?: boolean,
 	note?: string,
 	description?: string,
 };
@@ -137,6 +152,8 @@ export type Exercise_Serialize = {
 export type GuidanceItem = GuidanceItem_Serialize | GuidanceItem_Deserialize;
 
 export type GuidanceItem_Deserialize = {
+	contentLanguage: string,
+	demo: boolean,
 	id: string,
 	category: string,
 	title: string,
@@ -152,6 +169,8 @@ export type GuidanceItem_Deserialize = {
 };
 
 export type GuidanceItem_Serialize = {
+	contentLanguage: string,
+	demo: boolean,
 	id: string,
 	category: string,
 	title: string,
@@ -204,16 +223,14 @@ export type JourneyData_Serialize = {
 export type JourneyDay = JourneyDay_Serialize | JourneyDay_Deserialize;
 
 export type JourneyDay_Deserialize = {
-	weekday: string,
-	weekdayLong: string,
+	weekday: number,
 	date: string,
 	dayNumber: number,
 	workout?: Workout_Deserialize | null,
 };
 
 export type JourneyDay_Serialize = {
-	weekday: string,
-	weekdayLong: string,
+	weekday: number,
 	date: string,
 	dayNumber: number,
 	workout?: Workout_Serialize,
@@ -222,6 +239,8 @@ export type JourneyDay_Serialize = {
 export type JourneyVersion = JourneyVersion_Serialize | JourneyVersion_Deserialize;
 
 export type JourneyVersion_Deserialize = {
+	contentLanguage: string,
+	demo: boolean,
 	id: string,
 	period: string,
 	status: string,
@@ -231,6 +250,8 @@ export type JourneyVersion_Deserialize = {
 };
 
 export type JourneyVersion_Serialize = {
+	contentLanguage: string,
+	demo: boolean,
 	id: string,
 	period: string,
 	status: string,
@@ -242,20 +263,25 @@ export type JourneyVersion_Serialize = {
 export type JourneyWeek = JourneyWeek_Serialize | JourneyWeek_Deserialize;
 
 export type JourneyWeek_Deserialize = {
+	contentLanguage: string,
+	demo: boolean,
 	week: number,
-	range: string,
 	phase: string,
 	phaseSequence: number,
 	days: JourneyDay_Deserialize[],
 };
 
 export type JourneyWeek_Serialize = {
+	contentLanguage: string,
+	demo: boolean,
 	week: number,
-	range: string,
 	phase: string,
 	phaseSequence: number,
 	days: JourneyDay_Serialize[],
 };
+
+/**  BCP 47 tags currently supported by the generation provider (bundled fixtures). */
+export type Language = "vi" | "en";
 
 /**
  *  Everything the UI reads from storage in one round trip: the active plan, its guidance,
@@ -289,33 +315,35 @@ export type PlanData_Serialize = {
 	context: ContextGroups_Serialize,
 };
 
-export type Priority = "Quan trọng" | "Khuyến nghị" | "Tùy chọn";
+export type Priority = "important" | "recommended" | "optional";
 
 export type Workout = Workout_Serialize | Workout_Deserialize;
 
 export type Workout_Deserialize = {
+	contentLanguage: string,
+	demo: boolean,
 	id: string,
-	weekday: string,
+	weekday: number,
 	date: string,
 	title: string,
 	time: string,
 	duration: number,
 	location: string,
-	meta: string,
 	status?: string | null,
 	summary?: string | null,
 	exercises: Exercise_Deserialize[],
 };
 
 export type Workout_Serialize = {
+	contentLanguage: string,
+	demo: boolean,
 	id: string,
-	weekday: string,
+	weekday: number,
 	date: string,
 	title: string,
 	time: string,
 	duration: number,
 	location: string,
-	meta: string,
 	status?: string,
 	summary?: string,
 	exercises: Exercise_Serialize[],

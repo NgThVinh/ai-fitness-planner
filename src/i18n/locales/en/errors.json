@@ -1,0 +1,8 @@
+{
+  "loading": "Loading your journey…",
+  "failed": "Unable to load your journey",
+  "storage": "Could not open saved data.",
+  "query": "Could not read your data. Please try again.",
+  "locked": "Your data is busy. Please try again.",
+  "save": "Could not save your language. Please try again."
+}

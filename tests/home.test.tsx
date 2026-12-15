@@ -39,20 +39,20 @@ describe('Home data selection', () => {
     ['20:14', ['stretch', 'water']],
     ['20:15', ['water', 'sleep']],
   ])('selects timely guidance at %s', (time: string, expected: string[]) => {
-    expect(guideIds('14/12', time)).toEqual(expected);
+    expect(guideIds('2026-12-14', time)).toEqual(expected);
   });
 
   it('keeps a past scheduled session without claiming it was completed', () => {
-    const home = at('14/12', '23:00');
+    const home = at('2026-12-14', '23:00');
     expect(home.kind).toBe('workout');
     expect(home.featured?.status).toBe('Đã rút ngắn');
     expect(home.guidance.map((guide) => guide.item.id)).toEqual(['water', 'sleep']);
-    const recovery = at('14/12', '18:30').guidance.find((guide) => guide.item.id === 'stretch');
+    const recovery = at('2026-12-14', '18:30').guidance.find((guide) => guide.item.id === 'stretch');
     expect(recovery?.contextLabel).toBe(homePresentation.copy.postSessionContext);
   });
 
   it('shows a rest day and the next actual session with its own date and count', () => {
-    const home = at('15/12', '12:00');
+    const home = at('2026-12-15', '12:00');
     expect(home.kind).toBe('rest');
     expect(home.featured?.title).toBe('Lower Body & Core');
     expect(home.featured?.dateLabel).toContain('16/12');
@@ -65,28 +65,28 @@ describe('Home data selection', () => {
   it('finds the next session from the schedule after a slot is removed', () => {
     const weeks = structuredClone(plan.weeks);
     weeks.find((week) => week.week === 2)!.days[2].workout = undefined;
-    const home = createHomeViewModel(source({ weeks, context: { date: '15/12', localTime: '12:00' } }));
+    const home = createHomeViewModel(source({ weeks, context: { date: '2026-12-15', localTime: '12:00' } }));
     expect(home.featured?.title).toBe('Toàn thân nhẹ');
     expect(home.featured?.dateLabel).toContain('18/12');
   });
 
   it('honors phase scope and evening-before guidance across the phase boundary', () => {
-    expect(guideIds('7/12', '19:00')).not.toContain('stretch');
-    expect(guideIds('20/12', '21:00')).toContain('longday');
-    expect(guideIds('20/12', '12:00')).not.toContain('longday');
-    expect(guideIds('27/12', '21:00')).not.toContain('longday');
-    expect(guideIds('14/12', '19:00')).not.toContain('tired');
+    expect(guideIds('2026-12-07', '19:00')).not.toContain('stretch');
+    expect(guideIds('2026-12-20', '21:00')).toContain('longday');
+    expect(guideIds('2026-12-20', '12:00')).not.toContain('longday');
+    expect(guideIds('2026-12-27', '21:00')).not.toContain('longday');
+    expect(guideIds('2026-12-14', '19:00')).not.toContain('tired');
   });
 
   it('derives the next phase from the selected week and stops at the last phase', () => {
-    expect(at('7/12', '12:00').upcoming?.title).toBe('Ổn định nhịp tập');
-    expect(at('14/12', '12:00').upcoming?.summary).toBe('3 buổi dự kiến · 30–35 phút/buổi');
-    expect(at('1/1', '12:00').journey?.progressLabel).toBe('Tuần 4/4 theo lịch');
-    expect(at('1/1', '12:00').upcoming).toBeUndefined();
+    expect(at('2026-12-07', '12:00').upcoming?.title).toBe('Ổn định nhịp tập');
+    expect(at('2026-12-14', '12:00').upcoming?.summary).toBe('3 buổi dự kiến · 30–35 phút/buổi');
+    expect(at('2027-01-01', '12:00').journey?.progressLabel).toBe('Tuần 4/4 theo lịch');
+    expect(at('2027-01-01', '12:00').upcoming).toBeUndefined();
   });
 
   it('does not invent a next workout at the end of the plan', () => {
-    const home = at('3/1', '12:00');
+    const home = at('2027-01-03', '12:00');
     expect(home.kind).toBe('rest');
     expect(home.featured).toBeUndefined();
     expect(home.upcoming).toBeUndefined();
@@ -98,13 +98,13 @@ describe('Home data selection', () => {
     expect(empty.featured).toBeUndefined();
     expect(empty.guidance).toEqual([]);
     expect(empty.journey).toBeUndefined();
-    expect(at('5/1', '12:00').kind).toBe('empty');
+    expect(at('2027-01-05', '12:00').kind).toBe('empty');
   });
 
   it('builds draft prompts with the selected session without mutating source data', () => {
     const presentationBefore = structuredClone(homePresentation);
     const seedBefore = structuredClone(seedPlan());
-    const home = at('15/12', '12:00');
+    const home = at('2026-12-15', '12:00');
     expect(home.actions[0].prompt).toContain('Lower Body & Core');
     expect(home.actions[0].prompt).toContain('16/12');
     expect(home.actions[0].prompt).toContain('25 phút');
@@ -149,14 +149,14 @@ describe('Home rendering from changed data', () => {
 
 describe('Selected workout details', () => {
   it('matches the session ID, metadata and exercises linked from Home', () => {
-    const home = at('15/12', '12:00');
+    const home = at('2026-12-15', '12:00');
     const stored: PlanData = {
       weeks: plan.weeks,
       guides: plan.guides,
       goal: plan.goal,
       activeVersion: plan.activeVersion,
       versions: [],
-      context: { training: [], habits: [] },
+      context: { preferredLanguage: 'vi', training: [], habits: [] },
     };
     const detail = getSessionDetails(stored, home.featured?.id);
     expect(detail.title).toBe('Lower Body & Core');
