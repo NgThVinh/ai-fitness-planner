@@ -8,7 +8,8 @@
     "build": "tsc && vite build",
     "test": "bun test",
     "preview": "vite preview",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "icons": "bun scripts/generate_icons.ts"
   },
   "dependencies": {
     "@fontsource/plus-jakarta-sans": "^5.3.1",
