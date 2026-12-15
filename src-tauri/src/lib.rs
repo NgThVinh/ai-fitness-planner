@@ -170,6 +170,8 @@ mod tests {
 
         {
             let connection = db::open_at(&path).expect("open file database");
+            assert!(repo::journey_data(&connection).unwrap().weeks.is_empty());
+            seed::seed_if_empty(&connection).unwrap();
             let data = repo::journey_data(&connection).expect("journey data");
             assert_eq!(data.weeks.len(), 4);
         }

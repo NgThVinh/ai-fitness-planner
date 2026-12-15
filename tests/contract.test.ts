@@ -7,7 +7,7 @@ import type {
   JourneyWeek_Serialize,
   PlanData_Serialize,
 } from '../src/bindings';
-import { seedPlan } from '../src/data/planStore';
+import { emptyPlan } from '../src/data/planStore';
 import type { ContextItem, GuidanceItem, JourneyVersion, JourneyWeek } from '../src/types';
 import { getPlanState, resetPlanStore } from '../src/data/planStore';
 
@@ -41,14 +41,14 @@ describe('Plan store', () => {
     expect(isTauri()).toBe(false);
   });
 
-  it('serves the seed fixtures when there is no IPC bridge', async () => {
+  it('starts empty without an explicit demo opt-in', async () => {
     resetPlanStore();
     const state = getPlanState();
     expect(state.status).toBe('ready');
     if (state.status !== 'ready') return;
-    const seed = seedPlan();
+    const seed = emptyPlan();
     expect(state.data.weeks).toEqual(seed.weeks);
     expect(state.data.goal).toBe(seed.goal);
-    expect(state.data.context.training.length).toBeGreaterThan(0);
+    expect(state.data.context.training).toEqual([]);
   });
 });

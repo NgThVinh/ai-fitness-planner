@@ -4,6 +4,7 @@ import { useLocation, useSearchParams } from 'react-router-dom';
 import { NavArrowRight } from 'iconoir-react';
 import { usePresentation } from '../data/usePresentation';
 import { AppShell, GlassCard, PageHeader, SectionHeading, StatusPill } from '../components/Layout';
+import Availability from '../components/Availability';
 import PlanGate from '../components/PlanGate';
 import type { PlanData } from '../data/planStore';
 
@@ -19,11 +20,11 @@ function GuidanceDetailView({ plan }: { plan: PlanData }) {
   const [searchParams] = useSearchParams();
   const location = useLocation();
   const detail = guidanceItems.find(guide => guide.id === searchParams.get('item'))
-    ?? guidanceItems.find(guide => guide.id === 'stretch');
+    ?? (!searchParams.has('item') ? guidanceItems.find(guide => guide.id === 'stretch') : undefined);
   const showRecoveryDetail = detail?.id === 'stretch' && detail.demo;
   const source = detail?.source;
   const backTo = typeof location.state?.backTo === 'string' && location.state.backTo.startsWith('/journey') ? location.state.backTo : '/today';
-  if (!detail) return <AppShell showTabs={false}><PageHeader title={t('guidance:details')} backTo={backTo} /></AppShell>;
+  if (!detail) return <Availability kind="missing" />;
   return (
     <AppShell showTabs={false}>
       <PageHeader title={t('guidance:details')} backTo={backTo} />

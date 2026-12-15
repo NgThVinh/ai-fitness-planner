@@ -2,6 +2,7 @@ import { useMemo, useSyncExternalStore } from 'react';
 import { isTauri } from '@tauri-apps/api/core';
 import { commands } from '../bindings';
 import { displayPlan } from './demo';
+import { demoMode } from './runtime';
 import { preferredLanguageKey, readLanguage } from '../i18n/config';
 import type { AppError, Language, PlanData_Serialize } from '../bindings';
 import {
@@ -32,6 +33,18 @@ export function seedPlan(): PlanData {
 }
 
 let state: PlanState = { status: 'loading' };
+export function emptyPlan(): PlanData {
+  return {
+    weeks: [], guides: [], goal: '', activeVersion: '', versions: [],
+    context: { preferredLanguage: readLanguage(preferredLanguageKey), training: [], habits: [] },
+  };
+}
+
+export function retryPlan(): void {
+  started = false;
+  publish({ status: 'loading' });
+  loadPlan();
+}
 let started = false;
 const listeners = new Set<() => void>();
 
@@ -46,7 +59,7 @@ export function loadPlan(): void {
   started = true;
 
   if (!isTauri()) {
-    publish({ status: 'ready', data: seedPlan() });
+    publish({ status: 'ready', data: demoMode ? seedPlan() : emptyPlan() });
     return;
   }
 
@@ -77,7 +90,7 @@ export function getPlanState(): PlanState {
 /** The stored plan, shared across screens. Starts loading on first use. */
 export function usePlan(): PlanState {
   const raw = useSyncExternalStore(subscribe, snapshot, snapshot);
-  return useMemo(() => raw.status === 'ready' ? { ...raw, data: displayPlan(raw.data) } : raw, [raw]);
+  return useMemo(() => raw.status === 'ready' && demoMode ? { ...raw, data: displayPlan(raw.data) } : raw, [raw]);
 }
 
 export function usePreferredLanguage(): Language {

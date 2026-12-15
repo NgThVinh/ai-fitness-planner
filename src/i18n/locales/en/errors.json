@@ -4,5 +4,13 @@
   "storage": "Could not open saved data.",
   "query": "Could not read your data. Please try again.",
   "locked": "Your data is busy. Please try again.",
-  "save": "Could not save your language. Please try again."
+  "save": "Could not save your language. Please try again.",
+  "retry": "Try again",
+  "empty": "No journey yet",
+  "emptyBody": "Your saved journey will appear here when planning is available.",
+  "unavailable": "This feature is being prepared",
+  "unavailableBody": "Planning and Concierge are not connected yet. Your saved information has not changed.",
+  "missing": "This item is unavailable",
+  "missingBody": "It may have been removed or the link is incorrect.",
+  "demo": "Demo preview · actions use sample data"
 }

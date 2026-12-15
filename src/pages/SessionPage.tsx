@@ -5,6 +5,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { ChatBubble, InfoCircle } from 'iconoir-react';
 import { getSessionDetails } from '../mockData';
 import { AppShell, GlassCard, PageHeader, SectionHeading, StatusPill } from '../components/Layout';
+import Availability from '../components/Availability';
 import PlanGate from '../components/PlanGate';
 import { ExerciseRows } from '../components/WorkoutComponents';
 import type { PlanData } from '../data/planStore';
@@ -20,6 +21,8 @@ function SessionView({ plan }: { plan: PlanData }) {
   const sessionDetails = getSessionDetails(plan, searchParams.get('workout'), language);
   const [note, setNote] = useState('');
   const [saved, setSaved] = useState(false);
+  const id = searchParams.get('workout');
+  if (id && !plan.weeks.some(week => week.days.some(day => day.workout?.id === id))) return <Availability kind="missing" />;
   return (
     <AppShell showTabs={false}>
       <PageHeader title={t('session:details')} backTo="/today" />

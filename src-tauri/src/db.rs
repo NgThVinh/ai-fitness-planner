@@ -9,7 +9,7 @@ use rusqlite_migration::{Migrations, M};
 use tauri::{AppHandle, Manager};
 
 use crate::models::AppError;
-use crate::seed;
+
 
 /// Schema history. Append a new `M::up(...)` entry for every schema change; never edit an
 /// entry that has shipped, because `user_version` records how far a database has come.
@@ -121,12 +121,15 @@ fn database_path(app: &AppHandle) -> Result<PathBuf, AppError> {
         .map_err(|error| AppError::Storage(format!("Không xác định được thư mục dữ liệu: {error}")))?;
     fs::create_dir_all(&dir)
         .map_err(|error| AppError::Storage(format!("Không tạo được thư mục dữ liệu: {error}")))?;
-    Ok(dir.join("kinetiq.db"))
+    Ok(dir.join(if cfg!(feature = "demo") { "kinetiq.db" } else { "kinetiq-app.db" }))
 }
 
 /// Open (or create) the database file, migrate it and seed it when empty.
 pub fn open(app: &AppHandle) -> Result<Connection, AppError> {
-    open_at(&database_path(app)?)
+    let connection = open_at(&database_path(app)?)?;
+    #[cfg(feature = "demo")]
+    crate::seed::seed_if_empty(&connection)?;
+    Ok(connection)
 }
 
 /// The file-based half of [`open`], split out so it can be tested without an `AppHandle`.
@@ -147,7 +150,6 @@ pub fn open_at(path: &Path) -> Result<Connection, AppError> {
         .map_err(|error| AppError::Storage(format!("Không bật được foreign_keys: {error}")))?;
 
     migrate(&mut connection)?;
-    seed::seed_if_empty(&connection)?;
     Ok(connection)
 }
 

@@ -9,7 +9,10 @@
     "test": "bun test",
     "preview": "vite preview",
     "tauri": "tauri",
-    "icons": "bun scripts/generate_icons.ts"
+    "icons": "bun scripts/generate_icons.ts",
+    "dev:demo": "vite --mode demo",
+    "build:demo": "tsc && vite build --mode demo",
+    "check": "tsc --noEmit"
   },
   "dependencies": {
     "@fontsource/plus-jakarta-sans": "^5.3.1",

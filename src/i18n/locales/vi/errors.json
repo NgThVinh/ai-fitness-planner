@@ -4,5 +4,13 @@
   "storage": "Không thể mở dữ liệu đã lưu.",
   "query": "Không thể đọc dữ liệu. Vui lòng thử lại.",
   "locked": "Dữ liệu đang được sử dụng. Vui lòng thử lại.",
-  "save": "Không thể lưu ngôn ngữ. Vui lòng thử lại."
+  "save": "Không thể lưu ngôn ngữ. Vui lòng thử lại.",
+  "retry": "Thử lại",
+  "empty": "Chưa có lộ trình",
+  "emptyBody": "Lộ trình đã lưu sẽ hiển thị tại đây khi chức năng lập kế hoạch sẵn sàng.",
+  "unavailable": "Tính năng đang được chuẩn bị",
+  "unavailableBody": "Chức năng lập kế hoạch và Concierge chưa được kết nối. Thông tin đã lưu của bạn không thay đổi.",
+  "missing": "Không tìm thấy nội dung",
+  "missingBody": "Nội dung có thể đã bị xóa hoặc liên kết không chính xác.",
+  "demo": "Bản xem thử · thao tác dùng dữ liệu mẫu"
 }

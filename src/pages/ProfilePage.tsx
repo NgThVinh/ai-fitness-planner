@@ -7,11 +7,12 @@ import { useState } from 'react';
 import { Trash, Check, Xmark } from 'iconoir-react';
 import { usePresentation } from '../data/usePresentation';
 import { AppShell, DataRow, GlassCard, PrimaryButton, SecondaryButton, SectionHeading, StatusPill } from '../components/Layout';
+import { demoMode } from '../data/runtime';
 import PlanGate from '../components/PlanGate';
 import type { PlanData } from '../data/planStore';
 
 export default function ProfilePage() {
-  return <PlanGate>{(plan) => <ProfileView plan={plan} />}</PlanGate>;
+  return <PlanGate allowEmpty>{(plan) => <ProfileView plan={plan} />}</PlanGate>;
 }
 
 function ProfileView({ plan }: { plan: PlanData }) {
@@ -64,6 +65,7 @@ function ProfileView({ plan }: { plan: PlanData }) {
           {failed && <p role="alert">{t('errors:save')}</p>}
         </section>
 
+        {demoMode && <>
         <div className="origin-legend"><StatusPill tone="primary">{t('declared')}</StatusPill><StatusPill tone="info">{t('profile:confirmed')}</StatusPill><StatusPill tone="neutral">{t('inferred')}</StatusPill></div>
 
         <section className="section-stack">
@@ -109,6 +111,7 @@ function ProfileView({ plan }: { plan: PlanData }) {
         </section>
 
         {showDelete ? <div className="modal-backdrop" role="presentation"><div className="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="delete-title"><button aria-label={t('close')} className="close-modal-button" onClick={() => setShowDelete(false)}><Xmark width={18} height={18} /></button><div className="modal-icon danger"><Trash width={22} height={22} /></div><h2 id="delete-title">{t('profile:confirmDelete')}</h2><p>{t('profile:deleteText')}</p><div className="modal-actions"><SecondaryButton onClick={() => setShowDelete(false)}>{t('cancel')}</SecondaryButton><PrimaryButton onClick={() => { setDeleted(true); setShowDelete(false); }}>{t('profile:deleteButton')}</PrimaryButton></div></div></div> : null}
+        </>}
         {deleted ? <div className="saved-note"><Check width={15} height={15} />{t('profile:deleted')}</div> : null}
       </div>
     </AppShell>
