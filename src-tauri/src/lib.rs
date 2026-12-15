@@ -29,7 +29,8 @@ fn builder() -> Builder<tauri::Wry> {
 pub fn run() {
     let builder = builder();
 
-    #[cfg(debug_assertions)]
+    // Mobile apps have no writable project tree. Host tests also export these bindings.
+    #[cfg(all(debug_assertions, desktop))]
     builder
         .export(specta_typescript::Typescript::default(), "../src/bindings.ts")
         .expect("failed to export TypeScript bindings");
