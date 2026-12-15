@@ -10,7 +10,8 @@ body {
     radial-gradient(110% 70% at 0% 50%, rgba(56,189,248,.22) 0%, rgba(56,189,248,0) 60%),
     radial-gradient(120% 70% at 100% 100%, rgba(129,140,248,.24) 0%, rgba(129,140,248,0) 62%),
     linear-gradient(165deg, var(--color-page-a) 0%, var(--color-page-b) 48%, var(--color-page-c) 100%);
-  background-attachment: fixed;
+  background-repeat: no-repeat;
+  background-size: cover;
 }
 button, input, textarea, select { font: inherit; }
 button { cursor: pointer; }
@@ -33,7 +34,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 }
 .app-frame.chat-frame { padding-top: max(47px, env(safe-area-inset-top)); }
 .app-frame.theme-frame { width: min(100%, 880px); height: auto; min-height: 100dvh; overflow: visible; }
-.screen-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.screen-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; contain: layout paint; }
 .screen-scroll::-webkit-scrollbar { display: none; }
 .safe-bottom { height: max(34px, env(safe-area-inset-bottom)); flex: 0 0 auto; }
 .page-content { display: flex; flex-direction: column; gap: 20px; padding: 12px 20px 30px; }

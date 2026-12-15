@@ -530,9 +530,9 @@ export const themeTokens = {
   ],
   radii: ['8px', '12px', '16px', '20px', '999px'],
   surfaces: [
-    { title: 'Thẻ', description: 'Trắng 42% · blur 18 · viền sáng trên/trái · bo 16–20' },
-    { title: 'Vùng phụ', description: 'Trắng 28% · blur 14 · ghi chú, track tab' },
-    { title: 'Thanh cố định', description: 'Trắng 55% · blur 28 · tab bar, thanh dưới' },
+    { title: 'Thẻ', description: 'Trắng 36–58% · gradient giả kính · viền sáng trên/trái · bo 16–20' },
+    { title: 'Vùng phụ', description: 'Trắng 24–42% · gradient giả kính · ghi chú, track tab' },
+    { title: 'Thanh cố định', description: 'Trắng 54–74% · blur 14 · tab bar, thanh dưới' },
     { title: 'Thẻ nổi bật', description: 'Kính xanh đậm · chỉ cho buổi tập hôm nay' },
   ],
 };
