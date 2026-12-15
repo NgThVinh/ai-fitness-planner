@@ -29,3 +29,9 @@ Authentication provider, hosting region, operating budget and AI/search provider
 The shared crate in `crates/domain` implements UUID identities, version checks and deterministic rescheduling validation. The native offline service saves a schedule candidate projection and its queued operation atomically, rejects changed operation-ID reuse, and preserves pending work across database reopening. The service is deliberately not exposed through Tauri commands until authenticated account ownership exists. These are local persistence primitives, not a working network synchronization feature.
 
 Next work should establish the authenticated backend and full Journey snapshot persistence before wiring offline editing into the UI. Availability screens do not represent completed customer workflows.
+
+## Backend foundation
+
+The `backend` crate now contains an Axum API with bounded PostgreSQL pooling, startup migrations, configuration validation, liveness/readiness endpoints and graceful shutdown. Its first migration establishes verified issuer/subject identity mapping, user context preferences and account-scoped operation acknowledgements. Business endpoints remain unregistered until identity verification exists.
+
+Configuration and HTTP tests run locally. PostgreSQL migration and constraint tests require a dedicated database and are included in the new CI PostgreSQL job. They have not been executed locally because PostgreSQL and Docker are unavailable. Hosted CI, live database startup and deployment remain unverified. See `backend/README.md` for commands and limitations.
