@@ -35,3 +35,9 @@ Next work should establish the authenticated backend and full Journey snapshot p
 The `backend` crate now contains an Axum API with bounded PostgreSQL pooling, startup migrations, configuration validation, liveness/readiness endpoints and graceful shutdown. Its first migration establishes verified issuer/subject identity mapping, user context preferences and account-scoped operation acknowledgements. Business endpoints remain unregistered until identity verification exists.
 
 Configuration and HTTP tests run locally. PostgreSQL migration and constraint tests require a dedicated database and are included in the new CI PostgreSQL job. They have not been executed locally because PostgreSQL and Docker are unavailable. Hosted CI, live database startup and deployment remain unverified. See `backend/README.md` for commands and limitations.
+
+## Identity boundary
+
+GET /v1/me now verifies RS256 bearer tokens against a configured issuer, dedicated API audience and trusted public key before resolving account data. Account creation and default context storage share a transaction. Local tests cover claim/signature rejection and protected-route behavior. The database integration suite also covers stable issuer/subject resolution and distinct issuers. It remains pending PostgreSQL execution.
+
+The current adapter uses a static key. Identity-provider selection, live issuer/JWKS integration and rotation, revocation behavior, mobile PKCE login and secure token storage remain pending. No production provider or credential was selected or provisioned.

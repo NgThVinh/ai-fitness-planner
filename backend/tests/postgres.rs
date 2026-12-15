@@ -54,3 +54,18 @@ async fn migrated_database_is_ready() {
     ).await.unwrap();
     assert_eq!(response.status(), axum::http::StatusCode::OK);
 }
+
+#[tokio::test]
+#[ignore = "requires dedicated PostgreSQL DATABASE_URL; CI runs this test"]
+async fn verified_accounts_are_stable_and_issuer_scoped() {
+    let pool = pool().await;
+    let subject = uuid::Uuid::new_v4().to_string();
+    let identity = kinetiq_api::auth::Identity { iss: "https://identity.example".into(), sub: subject.clone() };
+    let a = kinetiq_api::account::resolve(&pool, &identity).await.unwrap();
+    let again = kinetiq_api::account::resolve(&pool, &identity).await.unwrap();
+    assert_eq!(a.id, again.id);
+    assert_eq!(a.preferred_language, "vi");
+    let other = kinetiq_api::account::resolve(&pool, &kinetiq_api::auth::Identity { iss: "https://other.example".into(), sub: subject }).await.unwrap();
+    assert_ne!(a.id, other.id);
+    sqlx::query("DELETE FROM app_user WHERE id IN ($1, $2)").bind(a.id).bind(other.id).execute(&pool).await.unwrap();
+}

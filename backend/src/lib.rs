@@ -2,6 +2,8 @@ use axum::{Json, Router, extract::State, http::StatusCode, routing::get};
 use serde::Serialize;
 use sqlx::PgPool;
 use std::{net::SocketAddr, time::Duration};
+pub mod auth;
+pub mod account;
 
 pub static MIGRATOR: sqlx::migrate::Migrator = sqlx::migrate!("./migrations");
 
@@ -34,12 +36,19 @@ pub async fn connect(config: &Config) -> Result<PgPool, sqlx::Error> {
 #[derive(Serialize)]
 struct Health { status: &'static str }
 
-/// Only operational endpoints are public. Account and plan routes are not
-/// registered until server-side identity verification is implemented.
+/// Operational endpoints are public. Account access requires explicitly
+/// configured token verification. Journey endpoints are not registered yet.
 pub fn router(pool: PgPool) -> Router {
+    router_with_auth(pool, None)
+}
+
+pub fn router_with_auth(pool: PgPool, verifier: Option<std::sync::Arc<auth::Verifier>>) -> Router {
+    let protected = Router::new().route("/v1/me", get(account::me))
+        .route_layer(axum::middleware::from_fn_with_state(verifier, auth::authenticate));
     Router::new()
         .route("/health/live", get(|| async { Json(Health { status: "ok" }) }))
         .route("/health/ready", get(ready))
+        .merge(protected)
         .with_state(pool)
 }
 
