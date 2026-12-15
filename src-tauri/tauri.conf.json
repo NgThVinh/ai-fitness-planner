@@ -18,7 +18,8 @@
         "minWidth": 320,
         "minHeight": 568,
         "center": true,
-        "resizable": false
+        "resizable": false,
+        "zoomHotkeysEnabled": false
       }
     ],
     "security": {

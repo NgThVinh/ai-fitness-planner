@@ -1,0 +1,754 @@
+{
+  "goal": "Xây thói quen tập luyện",
+  "activeVersion": "v4",
+  "weeks": [
+    {
+      "week": 1,
+      "range": "7–13/12",
+      "phase": "Giai đoạn 1 · Làm quen chuyển động",
+      "phaseSequence": 1,
+      "days": [
+        {
+          "weekday": "T2",
+          "weekdayLong": "Thứ Hai",
+          "date": "7/12",
+          "dayNumber": 7,
+          "workout": {
+            "id": "week1-upper",
+            "weekday": "T2",
+            "date": "7/12",
+            "title": "Upper Body",
+            "time": "18:00",
+            "duration": 25,
+            "location": "Tại nhà",
+            "meta": "18:00 · 25 phút · Tại nhà",
+            "summary": "Làm quen các chuyển động cơ bản thân trên và core, ưu tiên giữ đúng tư thế hơn số lần.",
+            "exercises": [
+              {
+                "id": "squat",
+                "name": "Bodyweight Squat",
+                "dose": "2 × 12",
+                "note": "Giữ lưng trung lập, gối hướng theo mũi chân."
+              },
+              {
+                "id": "incline-push-up",
+                "name": "Incline Push-up",
+                "dose": "2 × 10",
+                "note": "Dùng bàn hoặc ghế chắc chắn."
+              },
+              {
+                "id": "plank",
+                "name": "Plank",
+                "dose": "2 × 30 giây",
+                "note": "Có thể chống gối nếu cần."
+              }
+            ]
+          }
+        },
+        {
+          "weekday": "T3",
+          "weekdayLong": "Thứ Ba",
+          "date": "8/12",
+          "dayNumber": 8
+        },
+        {
+          "weekday": "T4",
+          "weekdayLong": "Thứ Tư",
+          "date": "9/12",
+          "dayNumber": 9,
+          "workout": {
+            "id": "week1-lower",
+            "weekday": "T4",
+            "date": "9/12",
+            "title": "Lower Body & Core",
+            "time": "18:00",
+            "duration": 20,
+            "location": "Tại nhà",
+            "meta": "18:00 · 20 phút · Tại nhà",
+            "summary": "Tập trung vào squat, hông và core.",
+            "exercises": [
+              {
+                "id": "squat",
+                "name": "Bodyweight Squat",
+                "dose": "3 × 12"
+              },
+              {
+                "id": "glute-bridge",
+                "name": "Glute Bridge",
+                "dose": "3 × 12"
+              },
+              {
+                "id": "reverse-lunge",
+                "name": "Reverse Lunge",
+                "dose": "2 × 10/bên"
+              },
+              {
+                "id": "dead-bug",
+                "name": "Dead Bug",
+                "dose": "3 × 8/bên"
+              }
+            ]
+          }
+        },
+        {
+          "weekday": "T5",
+          "weekdayLong": "Thứ Năm",
+          "date": "10/12",
+          "dayNumber": 10
+        },
+        {
+          "weekday": "T6",
+          "weekdayLong": "Thứ Sáu",
+          "date": "11/12",
+          "dayNumber": 11
+        },
+        {
+          "weekday": "T7",
+          "weekdayLong": "Thứ Bảy",
+          "date": "12/12",
+          "dayNumber": 12,
+          "workout": {
+            "id": "week1-full",
+            "weekday": "T7",
+            "date": "12/12",
+            "title": "Toàn thân nhẹ",
+            "time": "09:00",
+            "duration": 25,
+            "location": "Tại nhà",
+            "meta": "09:00 · 25 phút · dời từ T6",
+            "exercises": [
+              {
+                "id": "squat",
+                "name": "Bodyweight Squat",
+                "dose": "3 × 12"
+              },
+              {
+                "id": "incline-push-up",
+                "name": "Incline Push-up",
+                "dose": "3 × 10"
+              },
+              {
+                "id": "glute-bridge",
+                "name": "Glute Bridge",
+                "dose": "3 × 12"
+              },
+              {
+                "id": "plank",
+                "name": "Plank",
+                "dose": "3 × 30 giây"
+              }
+            ]
+          }
+        },
+        {
+          "weekday": "CN",
+          "weekdayLong": "Chủ nhật",
+          "date": "13/12",
+          "dayNumber": 13
+        }
+      ]
+    },
+    {
+      "week": 2,
+      "range": "14–20/12",
+      "phase": "Giai đoạn 2 · Ổn định nhịp tập",
+      "phaseSequence": 2,
+      "days": [
+        {
+          "weekday": "T2",
+          "weekdayLong": "Thứ Hai",
+          "date": "14/12",
+          "dayNumber": 14,
+          "workout": {
+            "id": "upper-body-2026-12-14",
+            "weekday": "T2",
+            "date": "14/12",
+            "title": "Upper Body",
+            "time": "18:00",
+            "duration": 15,
+            "location": "Tại nhà",
+            "meta": "18:00 · 15 phút · Tại nhà",
+            "status": "Đã rút ngắn",
+            "summary": "Làm quen các chuyển động cơ bản thân trên và core, ưu tiên giữ đúng tư thế hơn số lần.",
+            "exercises": [
+              {
+                "id": "squat",
+                "name": "Bodyweight Squat",
+                "dose": "2 × 12",
+                "note": "Giữ lưng trung lập, gối hướng theo mũi chân."
+              },
+              {
+                "id": "incline-push-up",
+                "name": "Incline Push-up",
+                "dose": "2 × 10",
+                "note": "Dùng bàn hoặc ghế chắc chắn."
+              },
+              {
+                "id": "plank",
+                "name": "Plank",
+                "dose": "2 × 30 giây",
+                "note": "Có thể chống gối nếu cần."
+              }
+            ]
+          }
+        },
+        {
+          "weekday": "T3",
+          "weekdayLong": "Thứ Ba",
+          "date": "15/12",
+          "dayNumber": 15
+        },
+        {
+          "weekday": "T4",
+          "weekdayLong": "Thứ Tư",
+          "date": "16/12",
+          "dayNumber": 16,
+          "workout": {
+            "id": "lower-body-2026-12-16",
+            "weekday": "T4",
+            "date": "16/12",
+            "title": "Lower Body & Core",
+            "time": "18:00",
+            "duration": 25,
+            "location": "Tại nhà",
+            "meta": "18:00 · 25 phút · Tại nhà",
+            "summary": "Tập trung vào squat, hông và core.",
+            "exercises": [
+              {
+                "id": "squat",
+                "name": "Bodyweight Squat",
+                "dose": "3 × 12"
+              },
+              {
+                "id": "glute-bridge",
+                "name": "Glute Bridge",
+                "dose": "3 × 12"
+              },
+              {
+                "id": "reverse-lunge",
+                "name": "Reverse Lunge",
+                "dose": "2 × 10/bên"
+              },
+              {
+                "id": "dead-bug",
+                "name": "Dead Bug",
+                "dose": "3 × 8/bên"
+              }
+            ]
+          }
+        },
+        {
+          "weekday": "T5",
+          "weekdayLong": "Thứ Năm",
+          "date": "17/12",
+          "dayNumber": 17
+        },
+        {
+          "weekday": "T6",
+          "weekdayLong": "Thứ Sáu",
+          "date": "18/12",
+          "dayNumber": 18,
+          "workout": {
+            "id": "light-full-body-2026-12-18",
+            "weekday": "T6",
+            "date": "18/12",
+            "title": "Toàn thân nhẹ",
+            "time": "18:00",
+            "duration": 30,
+            "location": "Tại nhà",
+            "meta": "18:00 · 30 phút · Tại nhà",
+            "exercises": [
+              {
+                "id": "squat",
+                "name": "Bodyweight Squat",
+                "dose": "3 × 12"
+              },
+              {
+                "id": "incline-push-up",
+                "name": "Incline Push-up",
+                "dose": "3 × 10"
+              },
+              {
+                "id": "glute-bridge",
+                "name": "Glute Bridge",
+                "dose": "3 × 12"
+              },
+              {
+                "id": "plank",
+                "name": "Plank",
+                "dose": "3 × 30 giây"
+              }
+            ]
+          }
+        },
+        {
+          "weekday": "T7",
+          "weekdayLong": "Thứ Bảy",
+          "date": "19/12",
+          "dayNumber": 19
+        },
+        {
+          "weekday": "CN",
+          "weekdayLong": "Chủ nhật",
+          "date": "20/12",
+          "dayNumber": 20
+        }
+      ]
+    },
+    {
+      "week": 3,
+      "range": "21–27/12",
+      "phase": "Giai đoạn 3 · Tăng nhẹ thời lượng",
+      "phaseSequence": 3,
+      "days": [
+        {
+          "weekday": "T2",
+          "weekdayLong": "Thứ Hai",
+          "date": "21/12",
+          "dayNumber": 21,
+          "workout": {
+            "id": "week3-upper",
+            "weekday": "T2",
+            "date": "21/12",
+            "title": "Upper Body",
+            "time": "18:00",
+            "duration": 30,
+            "location": "Tại nhà",
+            "meta": "18:00 · 30 phút · Tại nhà",
+            "summary": "Làm quen các chuyển động cơ bản thân trên và core, ưu tiên giữ đúng tư thế hơn số lần.",
+            "exercises": [
+              {
+                "id": "squat",
+                "name": "Bodyweight Squat",
+                "dose": "2 × 12",
+                "note": "Giữ lưng trung lập, gối hướng theo mũi chân."
+              },
+              {
+                "id": "incline-push-up",
+                "name": "Incline Push-up",
+                "dose": "2 × 10",
+                "note": "Dùng bàn hoặc ghế chắc chắn."
+              },
+              {
+                "id": "plank",
+                "name": "Plank",
+                "dose": "2 × 30 giây",
+                "note": "Có thể chống gối nếu cần."
+              }
+            ]
+          }
+        },
+        {
+          "weekday": "T3",
+          "weekdayLong": "Thứ Ba",
+          "date": "22/12",
+          "dayNumber": 22
+        },
+        {
+          "weekday": "T4",
+          "weekdayLong": "Thứ Tư",
+          "date": "23/12",
+          "dayNumber": 23,
+          "workout": {
+            "id": "week3-lower",
+            "weekday": "T4",
+            "date": "23/12",
+            "title": "Lower Body & Core",
+            "time": "18:00",
+            "duration": 30,
+            "location": "Tại nhà",
+            "meta": "18:00 · 30 phút · Tại nhà",
+            "summary": "Tập trung vào squat, hông và core.",
+            "exercises": [
+              {
+                "id": "squat",
+                "name": "Bodyweight Squat",
+                "dose": "3 × 12"
+              },
+              {
+                "id": "glute-bridge",
+                "name": "Glute Bridge",
+                "dose": "3 × 12"
+              },
+              {
+                "id": "reverse-lunge",
+                "name": "Reverse Lunge",
+                "dose": "2 × 10/bên"
+              },
+              {
+                "id": "dead-bug",
+                "name": "Dead Bug",
+                "dose": "3 × 8/bên"
+              }
+            ]
+          }
+        },
+        {
+          "weekday": "T5",
+          "weekdayLong": "Thứ Năm",
+          "date": "24/12",
+          "dayNumber": 24
+        },
+        {
+          "weekday": "T6",
+          "weekdayLong": "Thứ Sáu",
+          "date": "25/12",
+          "dayNumber": 25,
+          "workout": {
+            "id": "week3-full",
+            "weekday": "T6",
+            "date": "25/12",
+            "title": "Toàn thân nhẹ",
+            "time": "18:00",
+            "duration": 35,
+            "location": "Tại nhà",
+            "meta": "18:00 · 35 phút · Tại nhà",
+            "exercises": [
+              {
+                "id": "squat",
+                "name": "Bodyweight Squat",
+                "dose": "3 × 12"
+              },
+              {
+                "id": "incline-push-up",
+                "name": "Incline Push-up",
+                "dose": "3 × 10"
+              },
+              {
+                "id": "glute-bridge",
+                "name": "Glute Bridge",
+                "dose": "3 × 12"
+              },
+              {
+                "id": "plank",
+                "name": "Plank",
+                "dose": "3 × 30 giây"
+              }
+            ]
+          }
+        },
+        {
+          "weekday": "T7",
+          "weekdayLong": "Thứ Bảy",
+          "date": "26/12",
+          "dayNumber": 26
+        },
+        {
+          "weekday": "CN",
+          "weekdayLong": "Chủ nhật",
+          "date": "27/12",
+          "dayNumber": 27
+        }
+      ]
+    },
+    {
+      "week": 4,
+      "range": "28/12 – 3/1",
+      "phase": "Giai đoạn 4 · Củng cố thói quen",
+      "phaseSequence": 4,
+      "days": [
+        {
+          "weekday": "T2",
+          "weekdayLong": "Thứ Hai",
+          "date": "28/12",
+          "dayNumber": 28,
+          "workout": {
+            "id": "week4-upper",
+            "weekday": "T2",
+            "date": "28/12",
+            "title": "Upper Body",
+            "time": "18:00",
+            "duration": 30,
+            "location": "Tại nhà",
+            "meta": "18:00 · 30 phút · Tại nhà",
+            "summary": "Làm quen các chuyển động cơ bản thân trên và core, ưu tiên giữ đúng tư thế hơn số lần.",
+            "exercises": [
+              {
+                "id": "squat",
+                "name": "Bodyweight Squat",
+                "dose": "2 × 12",
+                "note": "Giữ lưng trung lập, gối hướng theo mũi chân."
+              },
+              {
+                "id": "incline-push-up",
+                "name": "Incline Push-up",
+                "dose": "2 × 10",
+                "note": "Dùng bàn hoặc ghế chắc chắn."
+              },
+              {
+                "id": "plank",
+                "name": "Plank",
+                "dose": "2 × 30 giây",
+                "note": "Có thể chống gối nếu cần."
+              }
+            ]
+          }
+        },
+        {
+          "weekday": "T3",
+          "weekdayLong": "Thứ Ba",
+          "date": "29/12",
+          "dayNumber": 29
+        },
+        {
+          "weekday": "T4",
+          "weekdayLong": "Thứ Tư",
+          "date": "30/12",
+          "dayNumber": 30,
+          "workout": {
+            "id": "week4-lower",
+            "weekday": "T4",
+            "date": "30/12",
+            "title": "Lower Body & Core",
+            "time": "18:00",
+            "duration": 30,
+            "location": "Tại nhà",
+            "meta": "18:00 · 30 phút · Tại nhà",
+            "summary": "Tập trung vào squat, hông và core.",
+            "exercises": [
+              {
+                "id": "squat",
+                "name": "Bodyweight Squat",
+                "dose": "3 × 12"
+              },
+              {
+                "id": "glute-bridge",
+                "name": "Glute Bridge",
+                "dose": "3 × 12"
+              },
+              {
+                "id": "reverse-lunge",
+                "name": "Reverse Lunge",
+                "dose": "2 × 10/bên"
+              },
+              {
+                "id": "dead-bug",
+                "name": "Dead Bug",
+                "dose": "3 × 8/bên"
+              }
+            ]
+          }
+        },
+        {
+          "weekday": "T5",
+          "weekdayLong": "Thứ Năm",
+          "date": "31/12",
+          "dayNumber": 31
+        },
+        {
+          "weekday": "T6",
+          "weekdayLong": "Thứ Sáu",
+          "date": "1/1",
+          "dayNumber": 1,
+          "workout": {
+            "id": "week4-full",
+            "weekday": "T6",
+            "date": "1/1",
+            "title": "Toàn thân nhẹ",
+            "time": "18:00",
+            "duration": 35,
+            "location": "Tại nhà",
+            "meta": "18:00 · 35 phút · Tại nhà",
+            "exercises": [
+              {
+                "id": "squat",
+                "name": "Bodyweight Squat",
+                "dose": "3 × 12"
+              },
+              {
+                "id": "incline-push-up",
+                "name": "Incline Push-up",
+                "dose": "3 × 10"
+              },
+              {
+                "id": "glute-bridge",
+                "name": "Glute Bridge",
+                "dose": "3 × 12"
+              },
+              {
+                "id": "plank",
+                "name": "Plank",
+                "dose": "3 × 30 giây"
+              }
+            ]
+          }
+        },
+        {
+          "weekday": "T7",
+          "weekdayLong": "Thứ Bảy",
+          "date": "2/1",
+          "dayNumber": 2
+        },
+        {
+          "weekday": "CN",
+          "weekdayLong": "Chủ nhật",
+          "date": "3/1",
+          "dayNumber": 3
+        }
+      ]
+    }
+  ],
+  "guides": [
+    {
+      "id": "snack",
+      "category": "Dinh dưỡng",
+      "title": "Bữa phụ nhẹ 1–2 giờ trước buổi tập",
+      "scope": "Ngày tập · trước buổi",
+      "timing": "Trước buổi",
+      "priority": "Khuyến nghị",
+      "applicability": "before_session",
+      "description": "Chọn bữa phụ nhẹ, dễ tiêu hóa và phù hợp với khẩu vị của bạn."
+    },
+    {
+      "id": "stretch",
+      "category": "Phục hồi",
+      "title": "Giãn cơ 5 phút sau buổi tập",
+      "scope": "Ngày tập · sau buổi · giai đoạn 2–4",
+      "timing": "Sau buổi",
+      "priority": "Quan trọng",
+      "applicability": "after_session",
+      "phaseSequences": [
+        2,
+        3,
+        4
+      ],
+      "description": "Sau mỗi buổi tập, dành khoảng 5 phút giãn nhẹ các nhóm cơ vừa dùng: vai, ngực, đùi trước và đùi sau. Giữ mỗi động tác 20–30 giây, thở đều, không ép đến mức đau.",
+      "phase": "Giai đoạn 2–4 · 14/12 – 3/1",
+      "source": {
+        "name": "[Tên nguồn]",
+        "url": "https://example.com",
+        "retrievedAt": "6/12/2026",
+        "reviewStatus": "Từ tìm kiếm web, chưa được review nội bộ."
+      }
+    },
+    {
+      "id": "water",
+      "category": "Nước",
+      "title": "Uống nước rải đều trong ngày",
+      "scope": "Mỗi ngày · cả lộ trình",
+      "timing": "Cả ngày",
+      "priority": "Khuyến nghị",
+      "applicability": "daily",
+      "description": "Uống nước rải đều trong ngày, điều chỉnh theo nhu cầu và điều kiện vận động."
+    },
+    {
+      "id": "sleep",
+      "category": "Ngủ",
+      "title": "Giữ giờ ngủ ổn định, khoảng 00:00–06:30",
+      "scope": "Mỗi ngày · cả lộ trình",
+      "timing": "Buổi tối",
+      "priority": "Khuyến nghị",
+      "applicability": "daily",
+      "description": "Duy trì giờ ngủ ổn định để hỗ trợ việc hình thành thói quen tập luyện."
+    },
+    {
+      "id": "walk",
+      "category": "Vận động nhẹ",
+      "title": "Đi bộ nhẹ 10–15 phút",
+      "scope": "Ngày nghỉ · cả lộ trình",
+      "timing": "Ngày nghỉ",
+      "priority": "Tùy chọn",
+      "applicability": "rest_day",
+      "description": "Đi bộ nhẹ nếu thấy phù hợp; đây là gợi ý, không phải yêu cầu bắt buộc."
+    },
+    {
+      "id": "longday",
+      "category": "Ngủ",
+      "title": "Ngủ đủ trước các buổi tập dài hơn",
+      "scope": "Giai đoạn 3 · 21–27/12",
+      "timing": "Tối hôm trước",
+      "priority": "Khuyến nghị",
+      "applicability": "before_session",
+      "phaseSequences": [
+        3
+      ],
+      "dayOffset": -1,
+      "description": "Lưu ý này áp dụng vào tối trước các buổi tập dài hơn trong giai đoạn 3."
+    },
+    {
+      "id": "tired",
+      "category": "Phục hồi",
+      "title": "Khi mệt hoặc khó chịu: giảm cường độ và hỏi Concierge",
+      "scope": "Khi cần · cả lộ trình",
+      "timing": "Khi cần",
+      "priority": "Quan trọng",
+      "applicability": "conditional",
+      "description": "Concierge không chẩn đoán; hãy gặp chuyên gia nếu đau kéo dài."
+    }
+  ],
+  "versions": [
+    {
+      "id": "v4",
+      "period": "Từ 14/12 09:12",
+      "status": "Đang áp dụng",
+      "title": "Rút ngắn buổi T2 14/12 còn 15 phút",
+      "by": "Concierge · tự áp dụng sau kiểm tra",
+      "active": true
+    },
+    {
+      "id": "v3",
+      "period": "10/12 – 14/12",
+      "status": "Đã thay thế",
+      "title": "Dời buổi T6 11/12 sang T7 12/12",
+      "by": "Concierge đề xuất · bạn duyệt"
+    },
+    {
+      "id": "v2",
+      "period": "9/12 – 10/12",
+      "status": "Đã thay thế",
+      "title": "Thay 2 bài cần dumbbell bằng bài bodyweight",
+      "by": "Concierge · tự áp dụng sau kiểm tra"
+    },
+    {
+      "id": "v1",
+      "period": "6/12 – 9/12",
+      "status": "Đã thay thế",
+      "title": "Tạo lộ trình 4 tuần tập tại nhà",
+      "by": "Concierge tạo · bạn duyệt"
+    }
+  ],
+  "context": {
+    "training": [
+      {
+        "group": "training",
+        "label": "Kinh nghiệm",
+        "value": "Người mới bắt đầu",
+        "origin": "Bạn khai báo"
+      },
+      {
+        "group": "training",
+        "label": "Thiết bị",
+        "value": "Dây kháng lực · thảm tập",
+        "origin": "Bạn khai báo"
+      },
+      {
+        "group": "training",
+        "label": "Thời gian rảnh",
+        "value": "Tối T2–T6, sau 18:00",
+        "origin": "AI · đã xác nhận"
+      },
+      {
+        "group": "training",
+        "label": "Không thích",
+        "value": "Bài có động tác nhảy",
+        "origin": "Bạn khai báo"
+      }
+    ],
+    "habits": [
+      {
+        "group": "habits",
+        "label": "Giờ ăn tối",
+        "value": "Thường khoảng 20:30",
+        "origin": "AI · đã xác nhận",
+        "updatedAt": "Xác nhận hôm nay"
+      },
+      {
+        "group": "habits",
+        "label": "Giờ ngủ",
+        "value": "Khoảng 00:00 – 06:30",
+        "origin": "Bạn khai báo",
+        "updatedAt": "Cập nhật 23/11"
+      }
+    ]
+  }
+}

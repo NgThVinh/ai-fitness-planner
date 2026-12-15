@@ -5,6 +5,7 @@
 import { createHomeViewModel } from './models/home';
 import type { HomeSource } from './models/home';
 import { getScheduleDays } from './models/journey';
+import seed from '../shared/seed.json';
 
 export type Priority = 'Quan trọng' | 'Khuyến nghị' | 'Tùy chọn';
 export type ContextOrigin = 'Bạn khai báo' | 'AI · đã xác nhận' | 'Hệ thống suy luận';
@@ -40,7 +41,7 @@ export interface GuidanceItem {
   priority: Priority;
   applicability: 'daily' | 'before_session' | 'after_session' | 'rest_day' | 'conditional';
   phaseSequences?: number[];
-  dayOffset?: -1;
+  dayOffset?: number;
   description?: string;
   phase?: string;
   source?: {
@@ -91,29 +92,18 @@ export interface ChatMessage {
   variant?: 'normal' | 'system';
 }
 
-const upperBody: Exercise[] = [
-  { id: 'squat', name: 'Bodyweight Squat', dose: '2 × 12', note: 'Giữ lưng trung lập, gối hướng theo mũi chân.' },
-  { id: 'incline-push-up', name: 'Incline Push-up', dose: '2 × 10', note: 'Dùng bàn hoặc ghế chắc chắn.' },
-  { id: 'plank', name: 'Plank', dose: '2 × 30 giây', note: 'Có thể chống gối nếu cần.' },
-];
+// The plan fixtures live in `shared/seed.json`, which the Rust seeder also reads, so the
+// artboard data and the seeded database can never drift apart.
+export const journeyWeeks: JourneyWeek[] = seed.weeks as JourneyWeek[];
+export const guidanceItems: GuidanceItem[] = seed.guides as GuidanceItem[];
+export const versions: JourneyVersion[] = seed.versions as JourneyVersion[];
 
-const lowerBody: Exercise[] = [
-  { id: 'squat', name: 'Bodyweight Squat', dose: '3 × 12' },
-  { id: 'glute-bridge', name: 'Glute Bridge', dose: '3 × 12' },
-  { id: 'reverse-lunge', name: 'Reverse Lunge', dose: '2 × 10/bên' },
-  { id: 'dead-bug', name: 'Dead Bug', dose: '3 × 8/bên' },
-];
-
-const lightFullBody: Exercise[] = [
-  { id: 'squat', name: 'Bodyweight Squat', dose: '3 × 12' },
-  { id: 'incline-push-up', name: 'Incline Push-up', dose: '3 × 10' },
-  { id: 'glute-bridge', name: 'Glute Bridge', dose: '3 × 12' },
-  { id: 'plank', name: 'Plank', dose: '3 × 30 giây' },
-];
+const upperBody: Exercise[] = journeyWeeks[1].days[0].workout!.exercises;
+const lowerBody: Exercise[] = journeyWeeks[1].days[2].workout!.exercises;
 
 export const appCopy = {
   appName: 'KINETIQ',
-  goal: 'Xây thói quen tập luyện',
+  goal: seed.goal,
   goalSummary: 'Tập 3 buổi mỗi tuần trong 4 tuần, mới tập, ở nhà, mỗi buổi 20–30 phút.',
   currentDate: 'Thứ Hai, 14/12 · Ngày tập',
   activePhase: 'Giai đoạn 2 · Ổn định nhịp tập',
@@ -125,134 +115,12 @@ export const appCopy = {
   sleepTime: '00:00–06:30',
 };
 
-export const todayWorkout: Workout = {
-  id: 'upper-body-2026-12-14',
-  weekday: 'T2',
-  date: '14/12',
-  title: 'Upper Body',
-  time: '18:00',
-  duration: 15,
-  location: 'Tại nhà',
-  meta: '18:00 · 15 phút · Tại nhà',
-  status: 'Đã rút ngắn',
-  summary: 'Làm quen các chuyển động cơ bản thân trên và core, ưu tiên giữ đúng tư thế hơn số lần.',
-  exercises: upperBody,
-};
+export const todayWorkout: Workout = journeyWeeks[1].days[0].workout!;
 
 export const workoutCatalog: Workout[] = [
   todayWorkout,
-  {
-    id: 'lower-body-2026-12-16', weekday: 'T4', date: '16/12', title: 'Lower Body & Core',
-    time: '18:00', duration: 25, location: 'Tại nhà', meta: '18:00 · 25 phút · Tại nhà',
-    summary: 'Tập trung vào squat, hông và core.', exercises: lowerBody,
-  },
-  {
-    id: 'light-full-body-2026-12-18', weekday: 'T6', date: '18/12', title: 'Toàn thân nhẹ',
-    time: '18:00', duration: 30, location: 'Tại nhà', meta: '18:00 · 30 phút · Tại nhà',
-    exercises: lightFullBody,
-  },
-];
-
-export const guidanceItems: GuidanceItem[] = [
-  {
-    id: 'snack', category: 'Dinh dưỡng', title: 'Bữa phụ nhẹ 1–2 giờ trước buổi tập',
-    scope: 'Ngày tập · trước buổi', timing: 'Trước buổi', priority: 'Khuyến nghị',
-    applicability: 'before_session',
-    description: 'Chọn bữa phụ nhẹ, dễ tiêu hóa và phù hợp với khẩu vị của bạn.',
-  },
-  {
-    id: 'stretch', category: 'Phục hồi', title: 'Giãn cơ 5 phút sau buổi tập',
-    scope: 'Ngày tập · sau buổi · giai đoạn 2–4', timing: 'Sau buổi', priority: 'Quan trọng',
-    applicability: 'after_session', phaseSequences: [2, 3, 4],
-    description: 'Sau mỗi buổi tập, dành khoảng 5 phút giãn nhẹ các nhóm cơ vừa dùng: vai, ngực, đùi trước và đùi sau. Giữ mỗi động tác 20–30 giây, thở đều, không ép đến mức đau.',
-    phase: 'Giai đoạn 2–4 · 14/12 – 3/1',
-    source: { name: '[Tên nguồn]', url: 'https://example.com', retrievedAt: '6/12/2026', reviewStatus: 'Từ tìm kiếm web, chưa được review nội bộ.' },
-  },
-  {
-    id: 'water', category: 'Nước', title: 'Uống nước rải đều trong ngày',
-    scope: 'Mỗi ngày · cả lộ trình', timing: 'Cả ngày', priority: 'Khuyến nghị',
-    applicability: 'daily',
-    description: 'Uống nước rải đều trong ngày, điều chỉnh theo nhu cầu và điều kiện vận động.',
-  },
-  {
-    id: 'sleep', category: 'Ngủ', title: 'Giữ giờ ngủ ổn định, khoảng 00:00–06:30',
-    scope: 'Mỗi ngày · cả lộ trình', timing: 'Buổi tối', priority: 'Khuyến nghị',
-    applicability: 'daily',
-    description: 'Duy trì giờ ngủ ổn định để hỗ trợ việc hình thành thói quen tập luyện.',
-  },
-  {
-    id: 'walk', category: 'Vận động nhẹ', title: 'Đi bộ nhẹ 10–15 phút',
-    scope: 'Ngày nghỉ · cả lộ trình', timing: 'Ngày nghỉ', priority: 'Tùy chọn',
-    applicability: 'rest_day',
-    description: 'Đi bộ nhẹ nếu thấy phù hợp; đây là gợi ý, không phải yêu cầu bắt buộc.',
-  },
-  {
-    id: 'longday', category: 'Ngủ', title: 'Ngủ đủ trước các buổi tập dài hơn',
-    scope: 'Giai đoạn 3 · 21–27/12', timing: 'Tối hôm trước', priority: 'Khuyến nghị',
-    applicability: 'before_session', phaseSequences: [3], dayOffset: -1,
-    description: 'Lưu ý này áp dụng vào tối trước các buổi tập dài hơn trong giai đoạn 3.',
-  },
-  {
-    id: 'tired', category: 'Phục hồi', title: 'Khi mệt hoặc khó chịu: giảm cường độ và hỏi Concierge',
-    scope: 'Khi cần · cả lộ trình', timing: 'Khi cần', priority: 'Quan trọng',
-    applicability: 'conditional',
-    description: 'Concierge không chẩn đoán; hãy gặp chuyên gia nếu đau kéo dài.',
-  },
-];
-
-const makeDay = (_week: number, weekday: string, weekdayLong: string, date: string, dayNumber: number, workout?: Workout): JourneyDay => ({
-  weekday, weekdayLong, date, dayNumber, workout,
-});
-
-export const journeyWeeks: JourneyWeek[] = [
-  {
-    week: 1, range: '7–13/12', phase: 'Giai đoạn 1 · Làm quen chuyển động', phaseSequence: 1,
-    days: [
-      makeDay(1, 'T2', 'Thứ Hai', '7/12', 7, { ...workoutCatalog[0], id: 'week1-upper', date: '7/12', duration: 25, status: undefined, meta: '18:00 · 25 phút · Tại nhà', exercises: upperBody }),
-      makeDay(1, 'T3', 'Thứ Ba', '8/12', 8),
-      makeDay(1, 'T4', 'Thứ Tư', '9/12', 9, { ...workoutCatalog[1], id: 'week1-lower', date: '9/12', duration: 20, meta: '18:00 · 20 phút · Tại nhà' }),
-      makeDay(1, 'T5', 'Thứ Năm', '10/12', 10),
-      makeDay(1, 'T6', 'Thứ Sáu', '11/12', 11),
-      makeDay(1, 'T7', 'Thứ Bảy', '12/12', 12, { ...workoutCatalog[2], id: 'week1-full', date: '12/12', weekday: 'T7', time: '09:00', duration: 25, meta: '09:00 · 25 phút · dời từ T6' }),
-      makeDay(1, 'CN', 'Chủ nhật', '13/12', 13),
-    ],
-  },
-  {
-    week: 2, range: '14–20/12', phase: 'Giai đoạn 2 · Ổn định nhịp tập', phaseSequence: 2,
-    days: [
-      makeDay(2, 'T2', 'Thứ Hai', '14/12', 14, todayWorkout),
-      makeDay(2, 'T3', 'Thứ Ba', '15/12', 15),
-      makeDay(2, 'T4', 'Thứ Tư', '16/12', 16, workoutCatalog[1]),
-      makeDay(2, 'T5', 'Thứ Năm', '17/12', 17),
-      makeDay(2, 'T6', 'Thứ Sáu', '18/12', 18, workoutCatalog[2]),
-      makeDay(2, 'T7', 'Thứ Bảy', '19/12', 19),
-      makeDay(2, 'CN', 'Chủ nhật', '20/12', 20),
-    ],
-  },
-  {
-    week: 3, range: '21–27/12', phase: 'Giai đoạn 3 · Tăng nhẹ thời lượng', phaseSequence: 3,
-    days: [
-      makeDay(3, 'T2', 'Thứ Hai', '21/12', 21, { ...todayWorkout, id: 'week3-upper', date: '21/12', duration: 30, status: undefined, meta: '18:00 · 30 phút · Tại nhà' }),
-      makeDay(3, 'T3', 'Thứ Ba', '22/12', 22),
-      makeDay(3, 'T4', 'Thứ Tư', '23/12', 23, { ...workoutCatalog[1], id: 'week3-lower', date: '23/12', duration: 30, meta: '18:00 · 30 phút · Tại nhà' }),
-      makeDay(3, 'T5', 'Thứ Năm', '24/12', 24),
-      makeDay(3, 'T6', 'Thứ Sáu', '25/12', 25, { ...workoutCatalog[2], id: 'week3-full', date: '25/12', duration: 35, meta: '18:00 · 35 phút · Tại nhà' }),
-      makeDay(3, 'T7', 'Thứ Bảy', '26/12', 26),
-      makeDay(3, 'CN', 'Chủ nhật', '27/12', 27),
-    ],
-  },
-  {
-    week: 4, range: '28/12 – 3/1', phase: 'Giai đoạn 4 · Củng cố thói quen', phaseSequence: 4,
-    days: [
-      makeDay(4, 'T2', 'Thứ Hai', '28/12', 28, { ...todayWorkout, id: 'week4-upper', date: '28/12', duration: 30, status: undefined, meta: '18:00 · 30 phút · Tại nhà' }),
-      makeDay(4, 'T3', 'Thứ Ba', '29/12', 29),
-      makeDay(4, 'T4', 'Thứ Tư', '30/12', 30, { ...workoutCatalog[1], id: 'week4-lower', date: '30/12', duration: 30, meta: '18:00 · 30 phút · Tại nhà' }),
-      makeDay(4, 'T5', 'Thứ Năm', '31/12', 31),
-      makeDay(4, 'T6', 'Thứ Sáu', '1/1', 1, { ...workoutCatalog[2], id: 'week4-full', date: '1/1', duration: 35, meta: '18:00 · 35 phút · Tại nhà' }),
-      makeDay(4, 'T7', 'Thứ Bảy', '2/1', 2),
-      makeDay(4, 'CN', 'Chủ nhật', '3/1', 3),
-    ],
-  },
+  journeyWeeks[1].days[2].workout!,
+  journeyWeeks[1].days[4].workout!,
 ];
 
 export const todayGuidance = [
@@ -290,17 +158,8 @@ export const editableSessions = [
 
 export const editableGuidance = guidanceItems.map(({ id, category, title, scope }) => ({ id, category, title, scope }));
 
-export const profileTraining: ContextItem[] = [
-  { label: 'Kinh nghiệm', value: 'Người mới bắt đầu', origin: 'Bạn khai báo' },
-  { label: 'Thiết bị', value: 'Dây kháng lực · thảm tập', origin: 'Bạn khai báo' },
-  { label: 'Thời gian rảnh', value: 'Tối T2–T6, sau 18:00', origin: 'AI · đã xác nhận' },
-  { label: 'Không thích', value: 'Bài có động tác nhảy', origin: 'Bạn khai báo' },
-];
-
-export const profileHabits: ContextItem[] = [
-  { label: 'Giờ ăn tối', value: 'Thường khoảng 20:30', origin: 'AI · đã xác nhận', updatedAt: 'Xác nhận hôm nay' },
-  { label: 'Giờ ngủ', value: 'Khoảng 00:00 – 06:30', origin: 'Bạn khai báo', updatedAt: 'Cập nhật 23/11' },
-];
+export const profileTraining: ContextItem[] = seed.context.training as ContextItem[];
+export const profileHabits: ContextItem[] = seed.context.habits as ContextItem[];
 
 export const profileTemporaryContext = {
   title: 'Đi công tác 16–18/12',
@@ -333,13 +192,6 @@ export const chatHistory = [
   { id: 'push-up', period: 'Hôm qua', title: 'Incline Push-up thực hiện thế nào?', meta: '19:05 · Tóm tắt từ web, kèm 2 nguồn' },
   { id: 'equipment', period: 'Tuần trước', title: 'Thay bài vì không có dumbbell', meta: 'T4 9/12 · Đã thay 2 bài bằng bodyweight' },
   { id: 'plan', period: 'Tuần trước', title: 'Tạo lộ trình 4 tuần tập tại nhà', meta: 'CN 6/12 · Đã duyệt phiên bản v1' },
-];
-
-export const versions: JourneyVersion[] = [
-  { id: 'v4', period: 'Từ 14/12 09:12', status: 'Đang áp dụng', title: 'Rút ngắn buổi T2 14/12 còn 15 phút', by: 'Concierge · tự áp dụng sau kiểm tra', active: true },
-  { id: 'v3', period: '10/12 – 14/12', status: 'Đã thay thế', title: 'Dời buổi T6 11/12 sang T7 12/12', by: 'Concierge đề xuất · bạn duyệt' },
-  { id: 'v2', period: '9/12 – 10/12', status: 'Đã thay thế', title: 'Thay 2 bài cần dumbbell bằng bài bodyweight', by: 'Concierge · tự áp dụng sau kiểm tra' },
-  { id: 'v1', period: '6/12 – 9/12', status: 'Đã thay thế', title: 'Tạo lộ trình 4 tuần tập tại nhà', by: 'Concierge tạo · bạn duyệt' },
 ];
 
 export const planPreview = {

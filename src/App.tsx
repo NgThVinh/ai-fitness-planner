@@ -1,5 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
-import MainPage from './pages/MainPage';
+import TodayPage from './pages/TodayPage';
 import JourneyPage from './pages/JourneyPage';
 import ConciergePage from './pages/ConciergePage';
 import ProfilePage from './pages/ProfilePage';
@@ -19,7 +19,7 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<Navigate to="/today" replace />} />
-      <Route path="/today" element={<MainPage />} />
+      <Route path="/today" element={<TodayPage />} />
       <Route path="/journey" element={<JourneyPage />} />
       <Route path="/concierge" element={<ConciergePage />} />
       <Route path="/profile" element={<ProfilePage />} />
