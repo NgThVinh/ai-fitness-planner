@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest';
+import { isTauri } from '@tauri-apps/api/core';
 import type {
   ContextItem_Serialize,
   GuidanceItem_Serialize,
-  JourneyData_Serialize,
   JourneyVersion_Serialize,
   JourneyWeek_Serialize,
+  PlanData_Serialize,
 } from '../src/bindings';
-import { homeSource } from '../src/mockData';
-import type { ContextItem, GuidanceItem, JourneyVersion, JourneyWeek } from '../src/mockData';
-import { isTauri, loadHomeSource, mergeJourneyData } from '../src/data/homeSource';
+import { seedPlan } from '../src/data/planStore';
+import type { ContextItem, GuidanceItem, JourneyVersion, JourneyWeek } from '../src/types';
+import { getPlanState, resetPlanStore } from '../src/data/planStore';
 
 // Optional Rust fields are exported as `field?: T` (specta `optional` + `skip_serializing_if`),
 // so the generated types compare directly against the UI interfaces with no normalization.
@@ -26,35 +27,28 @@ describe('Rust bindings match the UI domain types', () => {
     expect(true).toBe(true);
   });
 
-  it('exposes exactly the fields Home reads from storage', () => {
-    assertEqual<keyof JourneyData_Serialize, 'weeks' | 'guides' | 'goal' | 'activeVersion'>(true);
+  it('exposes exactly the fields the screens read from storage', () => {
+    assertEqual<
+      keyof PlanData_Serialize,
+      'weeks' | 'guides' | 'goal' | 'activeVersion' | 'versions' | 'context'
+    >(true);
     expect(true).toBe(true);
   });
 });
 
-describe('Home source loading', () => {
+describe('Plan store', () => {
   it('reports a plain browser as outside Tauri', () => {
     expect(isTauri()).toBe(false);
   });
 
-  it('falls back to the fixtures when there is no IPC bridge', async () => {
-    await expect(loadHomeSource()).resolves.toEqual({ status: 'ready', source: homeSource });
-  });
-
-  it('merges stored domain data while keeping local copy and preferences', () => {
-    const stored = {
-      weeks: [],
-      guides: [],
-      goal: 'Vận động đều đặn',
-      activeVersion: 'v9',
-    } satisfies JourneyData_Serialize;
-    const merged = mergeJourneyData(stored);
-    expect(merged.goal).toBe('Vận động đều đặn');
-    expect(merged.version).toBe('v9');
-    expect(merged.weeks).toEqual([]);
-    expect(merged.copy).toBe(homeSource.copy);
-    expect(merged.actions).toBe(homeSource.actions);
-    expect(merged.guidancePreferences).toBe(homeSource.guidancePreferences);
-    expect(merged.context).toBe(homeSource.context);
+  it('serves the seed fixtures when there is no IPC bridge', async () => {
+    resetPlanStore();
+    const state = getPlanState();
+    expect(state.status).toBe('ready');
+    if (state.status !== 'ready') return;
+    const seed = seedPlan();
+    expect(state.data.weeks).toEqual(seed.weeks);
+    expect(state.data.goal).toBe(seed.goal);
+    expect(state.data.context.training.length).toBeGreaterThan(0);
   });
 });

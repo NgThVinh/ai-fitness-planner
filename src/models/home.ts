@@ -8,12 +8,12 @@ export interface HomeAction {
   icon: 'clock' | 'rest' | 'location';
 }
 
-export interface HomeSource {
+/**
+ * Presentation policy for Home: the preview clock, quick actions, guidance time windows and
+ * UI copy. It carries no plan data, so it never duplicates what SQLite stores.
+ */
+export interface HomePresentation {
   context: { date: string; localTime: string };
-  weeks: JourneyWeek[];
-  guides: GuidanceItem[];
-  goal: string;
-  version: string;
   actions: HomeAction[];
   reschedule: HomeAction;
   guidancePreferences: {
@@ -31,6 +31,14 @@ export interface HomeSource {
     emptyDescription: string;
     postSessionContext: string;
   };
+}
+
+/** Everything `createHomeViewModel` needs: presentation policy plus the stored plan. */
+export interface HomeSource extends HomePresentation {
+  weeks: JourneyWeek[];
+  guides: GuidanceItem[];
+  goal: string;
+  version: string;
 }
 
 const minutesOf = (time: string) => {

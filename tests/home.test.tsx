@@ -1,11 +1,31 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
-import { getSessionDetails, homeSource } from '../src/mockData';
+import { getSessionDetails, homePresentation } from '../src/mockData';
+import { seedPlan } from '../src/data/planStore';
+import type { PlanData } from '../src/data/planStore';
 import { createHomeViewModel } from '../src/models/home';
+import type { HomeSource } from '../src/models/home';
 import MainPage from '../src/pages/MainPage';
 
-const at = (date: string, localTime: string) => createHomeViewModel({ ...homeSource, context: { date, localTime } });
+/**
+ * Home reads plan data from storage and presentation policy from `homePresentation`. The
+ * tests build the same pair from the shared seed, so they exercise the real shape without
+ * a fixture that duplicates the plan.
+ */
+const plan = seedPlan();
+
+const source = (overrides: Partial<HomeSource> = {}): HomeSource => ({
+  ...homePresentation,
+  weeks: plan.weeks,
+  guides: plan.guides,
+  goal: plan.goal,
+  version: plan.activeVersion,
+  ...overrides,
+});
+
+const at = (date: string, localTime: string) =>
+  createHomeViewModel(source({ context: { date, localTime } }));
 const guideIds = (date: string, time: string) => at(date, time).guidance.map((guide) => guide.item.id);
 
 describe('Home data selection', () => {
@@ -18,7 +38,7 @@ describe('Home data selection', () => {
     ['18:15', ['stretch', 'water']],
     ['20:14', ['stretch', 'water']],
     ['20:15', ['water', 'sleep']],
-  ])('selects timely guidance at %s', (time: string, expected: any) => {
+  ])('selects timely guidance at %s', (time: string, expected: string[]) => {
     expect(guideIds('14/12', time)).toEqual(expected);
   });
 
@@ -28,7 +48,7 @@ describe('Home data selection', () => {
     expect(home.featured?.status).toBe('Đã rút ngắn');
     expect(home.guidance.map((guide) => guide.item.id)).toEqual(['water', 'sleep']);
     const recovery = at('14/12', '18:30').guidance.find((guide) => guide.item.id === 'stretch');
-    expect(recovery?.contextLabel).toBe(homeSource.copy.postSessionContext);
+    expect(recovery?.contextLabel).toBe(homePresentation.copy.postSessionContext);
   });
 
   it('shows a rest day and the next actual session with its own date and count', () => {
@@ -43,9 +63,9 @@ describe('Home data selection', () => {
   });
 
   it('finds the next session from the schedule after a slot is removed', () => {
-    const weeks = structuredClone(homeSource.weeks);
+    const weeks = structuredClone(plan.weeks);
     weeks.find((week) => week.week === 2)!.days[2].workout = undefined;
-    const home = createHomeViewModel({ ...homeSource, weeks, context: { date: '15/12', localTime: '12:00' } });
+    const home = createHomeViewModel(source({ weeks, context: { date: '15/12', localTime: '12:00' } }));
     expect(home.featured?.title).toBe('Toàn thân nhẹ');
     expect(home.featured?.dateLabel).toContain('18/12');
   });
@@ -73,7 +93,7 @@ describe('Home data selection', () => {
   });
 
   it('handles an empty plan and a date outside the plan', () => {
-    const empty = createHomeViewModel({ ...homeSource, weeks: [] });
+    const empty = createHomeViewModel(source({ weeks: [] }));
     expect(empty.kind).toBe('empty');
     expect(empty.featured).toBeUndefined();
     expect(empty.guidance).toEqual([]);
@@ -82,27 +102,30 @@ describe('Home data selection', () => {
   });
 
   it('builds draft prompts with the selected session without mutating source data', () => {
-    const before = structuredClone(homeSource);
+    const presentationBefore = structuredClone(homePresentation);
+    const seedBefore = structuredClone(seedPlan());
     const home = at('15/12', '12:00');
     expect(home.actions[0].prompt).toContain('Lower Body & Core');
     expect(home.actions[0].prompt).toContain('16/12');
     expect(home.actions[0].prompt).toContain('25 phút');
     expect(home.featured?.reschedule.prompt).toContain('Lower Body & Core');
-    expect(homeSource).toEqual(before);
+    // The selector must not write back into the presentation policy or the seed fixtures.
+    expect(homePresentation).toEqual(presentationBefore);
+    expect(seedPlan()).toEqual(seedBefore);
   });
 });
 
 describe('Home rendering from changed data', () => {
   it('renders replacement content, counts, actions and progress without page changes', () => {
-    const week = structuredClone(homeSource.weeks.find((item) => item.week === 2)!);
+    const week = structuredClone(plan.weeks.find((item) => item.week === 2)!);
     week.days[0].workout = {
       ...week.days[0].workout!, title: 'Sức bền ngoài trời', duration: 42, location: 'Công viên',
       exercises: Array.from({ length: 5 }, (_, index) => ({ id: `example-${index}`, name: `Bài ${index}`, dose: '1 hiệp' })),
     };
-    const data = createHomeViewModel({
-      ...homeSource, weeks: [week], goal: 'Vận động đều đặn', version: 'v9',
+    const data = createHomeViewModel(source({
+      weeks: [week], goal: 'Vận động đều đặn', version: 'v9',
       actions: [{ id: 'outdoors', label: 'Tập ngoài trời', icon: 'location', prompt: 'Tôi muốn tập ngoài trời.' }],
-    });
+    }));
     const html = renderToStaticMarkup(<MemoryRouter><MainPage data={data} /></MemoryRouter>);
     for (const content of ['Sức bền ngoài trời', '42 phút', '5 bài tập', 'Công viên', 'Vận động đều đặn', 'Tuần 1/1 theo lịch', 'v9', 'Tập ngoài trời']) {
       expect(html).toContain(content);
@@ -114,9 +137,9 @@ describe('Home rendering from changed data', () => {
   });
 
   it('renders an empty Home with no fabricated session, guidance or next phase', () => {
-    const data = createHomeViewModel({ ...homeSource, weeks: [], actions: [] });
+    const data = createHomeViewModel(source({ weeks: [], actions: [] }));
     const html = renderToStaticMarkup(<MemoryRouter><MainPage data={data} /></MemoryRouter>);
-    expect(html).toContain(homeSource.copy.emptyTitle);
+    expect(html).toContain(homePresentation.copy.emptyTitle);
     expect(html).not.toContain('home-session-title');
     expect(html).not.toContain('home-guidance-card');
     expect(html).not.toContain('home-upcoming-card');
@@ -127,7 +150,15 @@ describe('Home rendering from changed data', () => {
 describe('Selected workout details', () => {
   it('matches the session ID, metadata and exercises linked from Home', () => {
     const home = at('15/12', '12:00');
-    const detail = getSessionDetails(home.featured?.id);
+    const stored: PlanData = {
+      weeks: plan.weeks,
+      guides: plan.guides,
+      goal: plan.goal,
+      activeVersion: plan.activeVersion,
+      versions: [],
+      context: { training: [], habits: [] },
+    };
+    const detail = getSessionDetails(stored, home.featured?.id);
     expect(detail.title).toBe('Lower Body & Core');
     expect(detail.dateLabel).toContain('16/12');
     expect(detail.mainExercises).toHaveLength(4);

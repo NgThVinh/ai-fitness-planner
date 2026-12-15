@@ -3,8 +3,7 @@
  * theme tokens and the Home preview clock. Plan data (weeks, guidance, versions, context)
  * lives in `shared/seed.json` and is served by SQLite at runtime.
  */
-import { createHomeViewModel } from './models/home';
-import type { HomeSource } from './models/home';
+import type { HomePresentation } from './models/home';
 import { getScheduleDays } from './models/journey';
 import seed from '../shared/seed.json';
 import type {
@@ -16,7 +15,7 @@ export type {
   ChatMessage, ContextItem, ContextOrigin, Exercise, GuidanceItem, JourneyDay, JourneyVersion,
   JourneyWeek, Priority, Workout,
 } from './types';
-export type { HomeSource } from './models/home';
+export type { HomePresentation, HomeSource } from './models/home';
 
 // The plan fixtures live in `shared/seed.json`, which the Rust seeder also reads, so the
 // artboard data and the seeded database can never drift apart.
@@ -298,12 +297,8 @@ export const themeTokens = {
 
 // The artboard demo uses an explicit preview clock. A future data source can supply
 // the user's local date/time without changing the Home component or its selector.
-export const homeSource: HomeSource = {
+export const homePresentation: HomePresentation = {
   context: { date: todayWorkout.date, localTime: '16:30' },
-  weeks: journeyWeeks,
-  guides: guidanceItems,
-  goal: appCopy.goal,
-  version: versions.find((version) => version.active)?.id ?? '',
   actions: [
     { id: 'less-time', label: 'Ít thời gian', icon: 'clock', prompt: 'Hôm nay tôi có ít thời gian. Giúp tôi điều chỉnh thời lượng buổi tập cho phù hợp.' },
     { id: 'low-energy', label: 'Thấy mệt', icon: 'rest', prompt: 'Hôm nay tôi thấy mệt. Hãy cùng tôi xem lại kế hoạch và chọn phương án phù hợp.' },
@@ -335,4 +330,4 @@ export const homeSource: HomeSource = {
   },
 };
 
-export const homeData = createHomeViewModel(homeSource);
+

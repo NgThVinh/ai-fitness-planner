@@ -1,14 +1,14 @@
 import { useMemo } from 'react';
 import { createHomeViewModel } from '../models/home';
 import type { HomeSource } from '../models/home';
-import { homeSource } from '../mockData';
+import { homePresentation } from '../mockData';
 import { usePlan } from '../data/planStore';
 import MainPage from './MainPage';
 
 export default function TodayPage() {
   const plan = usePlan();
   const data = useMemo(() => plan.status !== 'ready' ? undefined : createHomeViewModel({
-    ...homeSource,
+    ...homePresentation,
     weeks: plan.data.weeks,
     guides: plan.data.guides,
     goal: plan.data.goal,

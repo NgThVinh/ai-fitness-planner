@@ -18,7 +18,7 @@ export type PlanState =
  * `shared/seed.json`, the same file the Rust seeder writes, so they are the seed content
  * rather than a separate hand-written copy.
  */
-function fixturePlan(): PlanData {
+export function seedPlan(): PlanData {
   return {
     weeks: journeyWeeks,
     guides: guidanceItems,
@@ -44,7 +44,7 @@ export function loadPlan(): void {
   started = true;
 
   if (!isTauri()) {
-    publish({ status: 'ready', data: fixturePlan() });
+    publish({ status: 'ready', data: seedPlan() });
     return;
   }
 

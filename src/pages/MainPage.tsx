@@ -1,12 +1,11 @@
 ﻿import { Link } from 'react-router-dom';
 import { ArrowRight, Calendar, Clock, HalfMoon, Leaf, MapPin, NavArrowRight, ProfileCircle, Spark, SparkSolid } from 'iconoir-react';
-import { homeData } from '../mockData';
 import type { HomeAction, HomeViewModel } from '../models/home';
 import { AppShell, SectionHeading, StatusPill } from '../components/Layout';
 
 const actionIcons: Record<HomeAction['icon'], typeof Clock> = { clock: Clock, rest: HalfMoon, location: MapPin };
 
-export default function MainPage({ data = homeData }: { data?: HomeViewModel }) {
+export default function MainPage({ data }: { data: HomeViewModel }) {
   const session = data.featured;
   return (
     <AppShell active="today">
