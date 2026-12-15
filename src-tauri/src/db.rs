@@ -106,7 +106,7 @@ static MIGRATION_LIST: &[M<'static>] = &[M::up(
         value TEXT NOT NULL
     );
     "#,
-), M::up(include_str!("localization.sql"))];
+), M::up(include_str!("localization.sql")), M::up(include_str!("offline.sql"))];
 
 const MIGRATIONS: Migrations<'static> = Migrations::from_slice(MIGRATION_LIST);
 

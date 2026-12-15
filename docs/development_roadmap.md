@@ -10,7 +10,7 @@ The approved direction is an Android private beta, then iOS and public readiness
 | A02 Explicit demo mode | Implemented | Simulated flows remain gated until real services exist |
 | A03 Empty and missing states | Partial | Detailed editor states follow their services |
 | A04 Storage isolation | Partial | Authenticated per-account isolation requires Phase B |
-| A05 Domain/sync contract | Specified | Shared executable Rust contracts and conflict tests |
+| A05 Domain/sync contract | Partial | Shared typed rescheduling contract and validation tests implemented. Remaining operation families and server conflict reconciliation follow their services. |
 
 ## Remaining milestones
 
@@ -26,4 +26,6 @@ The approved direction is an Android private beta, then iOS and public readiness
 
 Authentication provider, hosting region, operating budget and AI/search providers remain unresolved. No infrastructure has been provisioned. Pending edits shown immediately, online-only AI/search and keeping preview data local remain planning defaults awaiting product confirmation.
 
-Next work should implement the shared domain contract and authenticated backend. Availability screens do not represent completed customer workflows.
+The shared crate in `crates/domain` implements UUID identities, version checks and deterministic rescheduling validation. The native offline service saves a schedule candidate projection and its queued operation atomically, rejects changed operation-ID reuse, and preserves pending work across database reopening. The service is deliberately not exposed through Tauri commands until authenticated account ownership exists. These are local persistence primitives, not a working network synchronization feature.
+
+Next work should establish the authenticated backend and full Journey snapshot persistence before wiring offline editing into the UI. Availability screens do not represent completed customer workflows.

@@ -22,6 +22,7 @@ demo = []
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
+kinetiq-domain = { path = "../crates/domain" }
 tauri = { version = "2", features = [] }
 tauri-plugin-opener = "2"
 serde = { version = "1", features = ["derive"] }

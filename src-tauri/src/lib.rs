@@ -5,6 +5,7 @@ mod db;
 mod models;
 mod repo;
 mod seed;
+pub mod offline;
 
 use std::sync::{Arc, Mutex};
 

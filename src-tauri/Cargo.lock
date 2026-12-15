@@ -1744,6 +1744,7 @@ dependencies = [
 name = "kinetiq"
 version = "0.1.0"
 dependencies = [
+ "kinetiq-domain",
  "rusqlite",
  "rusqlite_migration",
  "serde",
@@ -1754,6 +1755,14 @@ dependencies = [
  "tauri-build",
  "tauri-plugin-opener",
  "tauri-specta",
+]
+
+[[package]]
+name = "kinetiq-domain"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "uuid",
 ]
 
 [[package]]

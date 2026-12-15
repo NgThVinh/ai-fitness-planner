@@ -2,6 +2,8 @@
 
 This is the baseline for a shared Rust domain crate. Existing presentation DTOs remain compatible until domain integration.
 
+The first executable family is `reschedule` in `crates/domain`. Its time values use UTC Unix seconds. The schedule projection carries a base server revision and candidate UUID, but never assigns a new authoritative revision. Native storage persists this projection and its pending operation in `offline_operation` using one transaction. Other operation families, authentication, complete Journey snapshots and server reconciliation remain unimplemented.
+
 ## Identity and ownership
 
 Use client-generated UUIDs for records, candidate versions, exercise instances, devices and operations. Translated labels and array positions cannot identify records. Server authentication establishes ownership for every request.
