@@ -2,10 +2,17 @@ import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Check, SendDiagonalSolid, Spark, Xmark, SparkSolid } from 'iconoir-react';
-import { chatMessages, todayWorkout } from '../mockData';
+import { chatMessages } from '../mockData';
 import { AppShell, GlassCard, PrimaryButton, SecondaryButton, StatusPill } from '../components/Layout';
+import PlanGate from '../components/PlanGate';
+import type { PlanData } from '../data/planStore';
 
 export default function ConciergePage() {
+  return <PlanGate>{(plan) => <ConciergeView plan={plan} />}</PlanGate>;
+}
+
+function ConciergeView({ plan }: { plan: PlanData }) {
+  const todayWorkout = plan.weeks[1]?.days[0]?.workout;
   const location = useLocation();
   const [showMemory, setShowMemory] = useState(true);
   const [draft, setDraft] = useState(() => typeof location.state?.draft === 'string' ? location.state.draft : '');
@@ -36,9 +43,9 @@ export default function ConciergePage() {
           ))}
 
           <GlassCard className="change-summary-card">
-            <div className="change-summary-top"><div><EyebrowText>Đã áp dụng</EyebrowText><strong>{todayWorkout.title}</strong></div><StatusPill tone="primary">15 phút</StatusPill></div>
+            <div className="change-summary-top"><div><EyebrowText>Đã áp dụng</EyebrowText><strong>{todayWorkout?.title ?? 'Buổi tập'}</strong></div><StatusPill tone="primary">15 phút</StatusPill></div>
             <div className="summary-exercise"><span>Khởi động</span><del>5 phút</del><b>→ 2 phút</b></div>
-            {todayWorkout.exercises.map((exercise) => <div className="summary-exercise" key={exercise.id}><span>{exercise.name}</span><b>{exercise.dose}</b></div>)}
+            {(todayWorkout?.exercises ?? []).map((exercise) => <div className="summary-exercise" key={exercise.id}><span>{exercise.name}</span><b>{exercise.dose}</b></div>)}
             <div className="summary-removed"><span>Lược bỏ</span><p>Glute Bridge · Thả lỏng rút còn 2 phút</p></div>
             <div className="summary-footer">Đã tạo Lộ trình v4 từ v3 · Goal và các buổi khác không đổi.</div>
             <div className="inline-actions"><button className="text-button">Hoàn tác</button><Link className="text-button" to="/session">Xem buổi tập</Link></div>

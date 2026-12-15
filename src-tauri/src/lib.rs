@@ -16,6 +16,7 @@ use tauri_specta::{collect_commands, Builder};
 fn builder() -> Builder<tauri::Wry> {
     Builder::<tauri::Wry>::new().commands(collect_commands![
         commands::get_journey_data,
+        commands::get_plan_data,
         commands::get_context_items,
         commands::get_plan_versions,
         commands::save_context_item,

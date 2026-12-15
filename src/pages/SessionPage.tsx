@@ -3,11 +3,17 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { ChatBubble, InfoCircle } from 'iconoir-react';
 import { getSessionDetails } from '../mockData';
 import { AppShell, GlassCard, PageHeader, SectionHeading, StatusPill } from '../components/Layout';
+import PlanGate from '../components/PlanGate';
 import { ExerciseRows } from '../components/WorkoutComponents';
+import type { PlanData } from '../data/planStore';
 
 export default function SessionPage() {
+  return <PlanGate>{(plan) => <SessionView plan={plan} />}</PlanGate>;
+}
+
+function SessionView({ plan }: { plan: PlanData }) {
   const [searchParams] = useSearchParams();
-  const sessionDetails = getSessionDetails(searchParams.get('workout'));
+  const sessionDetails = getSessionDetails(plan, searchParams.get('workout'));
   const [note, setNote] = useState('');
   const [saved, setSaved] = useState(false);
   return (

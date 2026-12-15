@@ -1,9 +1,17 @@
 import { Link } from 'react-router-dom';
 import { CheckCircle, EditPencil, Spark } from 'iconoir-react';
-import { planPreview, workoutCatalog, guidanceItems } from '../mockData';
+import { planPreview } from '../mockData';
 import { AppShell, GlassCard, PageHeader, SectionHeading, StatusPill } from '../components/Layout';
+import PlanGate from '../components/PlanGate';
+import type { PlanData } from '../data/planStore';
 
 export default function PlanPreviewPage() {
+  return <PlanGate>{(plan) => <PlanPreviewView plan={plan} />}</PlanGate>;
+}
+
+function PlanPreviewView({ plan }: { plan: PlanData }) {
+  const guidanceItems = plan.guides;
+  const workoutCatalog = plan.weeks[1]?.days.flatMap((day) => day.workout ? [day.workout] : []) ?? [];
   return (
     <AppShell showTabs={false}>
       <PageHeader title="Duyệt bản nháp lộ trình" backTo="/concierge" />

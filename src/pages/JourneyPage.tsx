@@ -1,23 +1,18 @@
 import { useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Calendar, Clock, Droplet, HalfMoon, Leaf, MapPin, NavArrowDown, NavArrowLeft, NavArrowRight, Spark } from 'iconoir-react';
-import { appCopy, guidanceGroupsByTime, guidanceItems, journeyWeeks, todayWorkout } from '../mockData';
-import type { GuidanceItem, JourneyWeek } from '../mockData';
+import { appCopy, guidanceGroupsByTime } from '../mockData';
+import type { GuidanceItem, JourneyWeek } from '../types';
 import { AppShell, EditAction, GlassCard, StatusPill } from '../components/Layout';
+import PlanGate from '../components/PlanGate';
 import { ExerciseRows } from '../components/WorkoutComponents';
+import type { PlanData } from '../data/planStore';
 import { getDayGuidance as getGuidanceForDay, getScheduleDays } from '../models/journey';
 
-const todayWeek = journeyWeeks.find((week) => week.days.some((day) => day.date === todayWorkout.date)) ?? journeyWeeks[0];
-const todayDayIndex = Math.max(0, todayWeek.days.findIndex((day) => day.date === todayWorkout.date));
-const scheduleDays = getScheduleDays(journeyWeeks);
-const phaseGroups = [...new Set(journeyWeeks.map((week) => week.phaseSequence))].map((sequence) => {
-  const weeks = journeyWeeks.filter((week) => week.phaseSequence === sequence);
-  return { sequence, title: weeks[0].phase.split(' · ').slice(1).join(' · '), weeks };
-});
 const guidanceIcons: Record<string, typeof Leaf> = { 'Dinh dưỡng': Leaf, 'Phục hồi': Spark, 'Nước': Droplet, 'Ngủ': HalfMoon, 'Vận động nhẹ': Leaf };
 
-function getDayGuidance(week: JourneyWeek, dayIndex: number) {
-  return getGuidanceForDay(journeyWeeks, guidanceItems, week.week, dayIndex);
+function getDayGuidance(plan: PlanData, week: JourneyWeek, dayIndex: number) {
+  return getGuidanceForDay(plan.weeks, plan.guides, week.week, dayIndex);
 }
 
 function GuidanceRow({ item, backTo, showScope = false }: { item: GuidanceItem; backTo: string; showScope?: boolean }) {
@@ -35,6 +30,20 @@ function GuidanceRow({ item, backTo, showScope = false }: { item: GuidanceItem; 
 }
 
 export default function JourneyPage() {
+  return <PlanGate>{(plan) => <JourneyView plan={plan} />}</PlanGate>;
+}
+
+function JourneyView({ plan }: { plan: PlanData }) {
+  const journeyWeeks = plan.weeks;
+  const guidanceItems = plan.guides;
+  const todayWorkout = journeyWeeks[1]?.days[0]?.workout;
+  const todayWeek = journeyWeeks.find((week) => week.days.some((day) => day.date === todayWorkout?.date)) ?? journeyWeeks[0];
+  const todayDayIndex = Math.max(0, todayWeek.days.findIndex((day) => day.date === todayWorkout?.date));
+  const scheduleDays = getScheduleDays(journeyWeeks);
+  const phaseGroups = [...new Set(journeyWeeks.map((week) => week.phaseSequence))].map((sequence) => {
+    const weeks = journeyWeeks.filter((week) => week.phaseSequence === sequence);
+    return { sequence, title: weeks[0].phase.split(' · ').slice(1).join(' · '), weeks };
+  });
   const [searchParams, setSearchParams] = useSearchParams();
   const contentRef = useRef<HTMLDivElement>(null);
   const [openPhases, setOpenPhases] = useState([todayWeek.phaseSequence]);
@@ -45,7 +54,7 @@ export default function JourneyPage() {
   const day = week.days[selectedDay];
   const weekIndex = journeyWeeks.indexOf(week);
   const isToday = week.week === todayWeek.week && selectedDay === todayDayIndex;
-  const dayGuidance = getDayGuidance(week, selectedDay);
+  const dayGuidance = getDayGuidance(plan, week, selectedDay);
   const selectedIndex = scheduleDays.findIndex((entry) => entry.week.week === week.week && entry.dayIndex === selectedDay);
   const nextWorkout = scheduleDays.slice(selectedIndex + 1).find((entry) => entry.day.workout);
   const planWorkouts = scheduleDays.filter((entry) => entry.day.workout);
@@ -76,7 +85,7 @@ export default function JourneyPage() {
     <AppShell active="journey">
       <div className="page-content journey-page" ref={contentRef}>
         <header className="hero-header journey-header">
-          <div><h1>Lộ trình</h1><p>{appCopy.goal}</p></div>
+          <div><h1>Lộ trình</h1><p>{plan.goal}</p></div>
           <EditAction />
         </header>
 
@@ -117,7 +126,7 @@ export default function JourneyPage() {
               <>
                 <div className="day-title-row">
                   <div><p className="eyebrow">Buổi tập</p><h2>{day.workout.title}</h2></div>
-                  {day.workout.id === todayWorkout.id && day.workout.status ? <StatusPill tone="warning">{day.workout.status}</StatusPill> : null}
+                  {day.workout.id === todayWorkout?.id && day.workout.status ? <StatusPill tone="warning">{day.workout.status}</StatusPill> : null}
                 </div>
                 <div className="workout-meta-row">
                   <span><Clock width={14} height={14} />{day.workout.time} · {day.workout.duration} phút</span>
@@ -177,7 +186,7 @@ export default function JourneyPage() {
                         <div className="journey-phase-week" key={phaseWeek.week}>
                           <div className="journey-week-label">Tuần {phaseWeek.week}</div>
                           {phaseWeek.days.map((phaseDay, index) => {
-                            const guides = getDayGuidance(phaseWeek, index);
+                            const guides = getDayGuidance(plan, phaseWeek, index);
                             const preview = guides.find((item) => item.applicability !== 'daily') ?? guides[0];
                             const today = phaseWeek.week === todayWeek.week && index === todayDayIndex;
                             return (

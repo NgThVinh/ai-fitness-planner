@@ -1,4 +1,4 @@
-import type { GuidanceItem, JourneyWeek } from '../mockData';
+import type { GuidanceItem, JourneyWeek } from '../types';
 import { getDayGuidance, getScheduleDays } from './journey';
 
 export interface HomeAction {

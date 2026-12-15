@@ -1,11 +1,17 @@
 import { useState } from 'react';
 import { Trash, Check, Xmark } from 'iconoir-react';
-import {
-  profileTraining, profileHabits, profileTemporaryContext, profileInsight, privacyPreferences,
-} from '../mockData';
+import { profileTemporaryContext, profileInsight, privacyPreferences } from '../mockData';
 import { AppShell, DataRow, GlassCard, PrimaryButton, SecondaryButton, SectionHeading, StatusPill } from '../components/Layout';
+import PlanGate from '../components/PlanGate';
+import type { PlanData } from '../data/planStore';
 
 export default function ProfilePage() {
+  return <PlanGate>{(plan) => <ProfileView plan={plan} />}</PlanGate>;
+}
+
+function ProfileView({ plan }: { plan: PlanData }) {
+  const profileTraining = plan.context.training;
+  const profileHabits = plan.context.habits;
   const [showDelete, setShowDelete] = useState(false);
   const [temporaryVisible, setTemporaryVisible] = useState(true);
   const [confirmedSleep, setConfirmedSleep] = useState(false);

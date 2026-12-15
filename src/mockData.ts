@@ -1,96 +1,22 @@
 /**
- * Mock data extracted and consolidated from the exported *.dc.html artboards.
- * UI components consume these typed objects instead of embedding sample content.
+ * Presentation fixtures for screens that have no backend yet: chat, drafts, proposals,
+ * theme tokens and the Home preview clock. Plan data (weeks, guidance, versions, context)
+ * lives in `shared/seed.json` and is served by SQLite at runtime.
  */
 import { createHomeViewModel } from './models/home';
 import type { HomeSource } from './models/home';
 import { getScheduleDays } from './models/journey';
 import seed from '../shared/seed.json';
+import type {
+  ChatMessage, ContextItem, Exercise, GuidanceItem, JourneyVersion, JourneyWeek, Workout,
+} from './types';
+import type { PlanData } from './data/planStore';
 
-export type Priority = 'Quan trọng' | 'Khuyến nghị' | 'Tùy chọn';
-export type ContextOrigin = 'Bạn khai báo' | 'AI · đã xác nhận' | 'Hệ thống suy luận';
-
-export interface Exercise {
-  id: string;
-  name: string;
-  dose: string;
-  note?: string;
-  description?: string;
-}
-
-export interface Workout {
-  id: string;
-  weekday: string;
-  date: string;
-  title: string;
-  time: string;
-  duration: number;
-  location: string;
-  meta: string;
-  status?: string;
-  summary?: string;
-  exercises: Exercise[];
-}
-
-export interface GuidanceItem {
-  id: string;
-  category: string;
-  title: string;
-  scope: string;
-  timing: string;
-  priority: Priority;
-  applicability: 'daily' | 'before_session' | 'after_session' | 'rest_day' | 'conditional';
-  phaseSequences?: number[];
-  dayOffset?: number;
-  description?: string;
-  phase?: string;
-  source?: {
-    name: string;
-    url: string;
-    retrievedAt: string;
-    reviewStatus: string;
-  };
-}
-
-export interface JourneyDay {
-  weekday: string;
-  weekdayLong: string;
-  date: string;
-  dayNumber: number;
-  workout?: Workout;
-}
-
-export interface JourneyWeek {
-  week: number;
-  range: string;
-  phase: string;
-  phaseSequence: number;
-  days: JourneyDay[];
-}
-
-export interface ContextItem {
-  label: string;
-  value: string;
-  origin: ContextOrigin;
-  updatedAt?: string;
-}
-
-export interface JourneyVersion {
-  id: string;
-  period: string;
-  status: string;
-  title: string;
-  by: string;
-  active?: boolean;
-}
-
-export interface ChatMessage {
-  id: string;
-  sender: 'user' | 'assistant';
-  text: string;
-  time: string;
-  variant?: 'normal' | 'system';
-}
+export type {
+  ChatMessage, ContextItem, ContextOrigin, Exercise, GuidanceItem, JourneyDay, JourneyVersion,
+  JourneyWeek, Priority, Workout,
+} from './types';
+export type { HomeSource } from './models/home';
 
 // The plan fixtures live in `shared/seed.json`, which the Rust seeder also reads, so the
 // artboard data and the seeded database can never drift apart.
@@ -99,7 +25,6 @@ export const guidanceItems: GuidanceItem[] = seed.guides as GuidanceItem[];
 export const versions: JourneyVersion[] = seed.versions as JourneyVersion[];
 
 const upperBody: Exercise[] = journeyWeeks[1].days[0].workout!.exercises;
-const lowerBody: Exercise[] = journeyWeeks[1].days[2].workout!.exercises;
 
 export const appCopy = {
   appName: 'KINETIQ',
@@ -123,10 +48,6 @@ export const workoutCatalog: Workout[] = [
   journeyWeeks[1].days[4].workout!,
 ];
 
-export const todayGuidance = [
-  guidanceItems[0], guidanceItems[1], guidanceItems[2], guidanceItems[3],
-];
-
 export const guidanceGroupsByTime = [
   { name: 'Mỗi ngày', itemIds: ['water', 'sleep'], note: 'Áp dụng cả ngày tập và ngày nghỉ.' },
   { name: 'Ngày tập', itemIds: ['snack', 'stretch'], note: 'Đi kèm buổi tập trong chế độ Theo ngày; phạm vi áp dụng được ghi ở mỗi hướng dẫn.' },
@@ -142,21 +63,6 @@ export const guidanceGroupsByTopic = [
   { name: 'Phục hồi', itemIds: ['stretch', 'tired'], note: '' },
   { name: 'Vận động nhẹ', itemIds: ['walk'], note: '' },
 ];
-
-export const phases = [
-  { title: '1 · Làm quen chuyển động', meta: '7–13/12 · Đã qua theo lịch, không sửa được' },
-  { title: '2 · Ổn định nhịp tập', meta: '14–20/12 · Đang diễn ra' },
-  { title: '3 · Tăng nhẹ thời lượng', meta: '21–27/12 · Sắp tới' },
-  { title: '4 · Củng cố thói quen', meta: '28/12–3/1 · Sắp tới' },
-];
-
-export const editableSessions = [
-  { id: 'edit-mon', day: 'T2', time: '18:00', title: 'Upper Body', meta: '18:00 · 15 phút · 3 bài', changed: false, change: '' },
-  { id: 'edit-wed', day: 'T4', time: '19:00', title: 'Lower Body & Core', meta: '19:00 · 25 phút · 4 bài', changed: true, change: 'Đã sửa: 18:00 → 19:00, mọi T4 từ 16/12' },
-  { id: 'edit-fri', day: 'T6', time: '18:00', title: 'Toàn thân nhẹ', meta: '18:00 · 35 phút · 5 bài', changed: true, change: 'Đã sửa: thêm Glute Bridge, 30 → 35 phút' },
-];
-
-export const editableGuidance = guidanceItems.map(({ id, category, title, scope }) => ({ id, category, title, scope }));
 
 export const profileTraining: ContextItem[] = seed.context.training as ContextItem[];
 export const profileHabits: ContextItem[] = seed.context.habits as ContextItem[];
@@ -311,25 +217,27 @@ export const sessionDetails = {
   cooldownDurationMinutes: 2,
 };
 
-export function getSessionDetails(workoutId?: string | null) {
+export function getSessionDetails(plan: PlanData, workoutId?: string | null) {
+  const journeyWeeks = plan.weeks;
+  const todayWorkout = journeyWeeks[1]?.days[0]?.workout;
   const schedule = getScheduleDays(journeyWeeks);
   const entry = schedule.find((item) => item.day.workout?.id === workoutId)
-    ?? schedule.find((item) => item.day.workout?.id === todayWorkout.id);
+    ?? schedule.find((item) => item.day.workout?.id === todayWorkout?.id);
   const workout = entry?.day.workout ?? todayWorkout;
   return {
     ...sessionDetails,
-    title: workout.title,
+    title: workout?.title ?? sessionDetails.title,
     phase: entry?.week.phase ?? sessionDetails.phase,
-    dateLabel: entry ? `${entry.day.weekdayLong}, ${entry.day.date}` : workout.date,
-    status: workout.status,
+    dateLabel: entry ? `${entry.day.weekdayLong}, ${entry.day.date}` : workout?.date ?? '',
+    status: workout?.status,
     meta: [
-      { label: 'Thời gian', value: `${workout.weekday} · ${workout.time}` },
-      { label: 'Thời lượng', value: `${workout.duration} phút` },
-      { label: 'Địa điểm', value: workout.location },
+      { label: 'Thời gian', value: workout ? `${workout.weekday} · ${workout.time}` : '—' },
+      { label: 'Thời lượng', value: workout ? `${workout.duration} phút` : '—' },
+      { label: 'Địa điểm', value: workout?.location ?? '—' },
     ],
-    why: workout.summary ?? 'Buổi tập giúp duy trì nhịp vận động trong kế hoạch bạn đã chọn.',
-    mainExercises: workout.exercises,
-    mainDurationMinutes: Math.max(0, workout.duration - sessionDetails.warmupDurationMinutes - sessionDetails.cooldownDurationMinutes),
+    why: workout?.summary ?? 'Buổi tập giúp duy trì nhịp vận động trong kế hoạch bạn đã chọn.',
+    mainExercises: workout?.exercises ?? [],
+    mainDurationMinutes: Math.max(0, (workout?.duration ?? 0) - sessionDetails.warmupDurationMinutes - sessionDetails.cooldownDurationMinutes),
   };
 }
 
@@ -342,7 +250,6 @@ export const sessionEditData = {
   busyDays: ['T2', 'T6'],
   startTime: '18:00',
   locationOptions: ['Tại nhà', 'Phòng gym', 'Ngoài trời'],
-  exercises: lowerBody,
   appliesTo: ['Chỉ buổi T4 16/12', 'Mọi buổi T4 từ 16/12 (3 buổi)'],
 };
 

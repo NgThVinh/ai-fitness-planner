@@ -1,4 +1,4 @@
-import type { GuidanceItem, JourneyWeek } from '../mockData';
+import type { GuidanceItem, JourneyWeek } from '../types';
 
 export function getScheduleDays(weeks: JourneyWeek[]) {
   return weeks.flatMap((week) => week.days.map((day, dayIndex) => ({ week, day, dayIndex })));

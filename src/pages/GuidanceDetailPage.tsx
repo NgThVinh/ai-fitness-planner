@@ -1,9 +1,16 @@
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { NavArrowRight } from 'iconoir-react';
-import { guidanceDetail, guidanceItems } from '../mockData';
+import { guidanceDetail } from '../mockData';
 import { AppShell, GlassCard, PageHeader, SectionHeading, StatusPill } from '../components/Layout';
+import PlanGate from '../components/PlanGate';
+import type { PlanData } from '../data/planStore';
 
 export default function GuidanceDetailPage() {
+  return <PlanGate>{(plan) => <GuidanceDetailView plan={plan} />}</PlanGate>;
+}
+
+function GuidanceDetailView({ plan }: { plan: PlanData }) {
+  const guidanceItems = plan.guides;
   const [searchParams] = useSearchParams();
   const location = useLocation();
   const item = guidanceItems.find((guide) => guide.id === searchParams.get('item'));

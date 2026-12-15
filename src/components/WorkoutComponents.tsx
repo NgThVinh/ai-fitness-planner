@@ -1,5 +1,5 @@
 import { Clock, MapPin } from 'iconoir-react';
-import type { Exercise, Workout } from '../mockData';
+import type { Exercise, Workout } from '../types';
 import { Link } from 'react-router-dom';
 import { GlassCard, StatusPill } from './Layout';
 

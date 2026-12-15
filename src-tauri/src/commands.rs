@@ -10,7 +10,7 @@ use rusqlite::Connection;
 use tauri::State;
 
 use crate::db::Db;
-use crate::models::{AppError, ContextItem, ContextItemInput, JourneyData, JourneyVersion};
+use crate::models::{AppError, ContextItem, ContextItemInput, JourneyData, JourneyVersion, PlanData};
 use crate::repo;
 
 fn lock(connection: &std::sync::Mutex<Connection>) -> Result<MutexGuard<'_, Connection>, AppError> {
@@ -37,6 +37,11 @@ where
 #[tauri::command]
 pub async fn get_journey_data(state: State<'_, Db>) -> Result<JourneyData, AppError> {
     blocking(state, repo::journey_data).await
+}
+
+#[tauri::command]
+pub async fn get_plan_data(state: State<'_, Db>) -> Result<PlanData, AppError> {
+    blocking(state, repo::plan_data).await
 }
 
 #[tauri::command]

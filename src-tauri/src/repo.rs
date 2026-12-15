@@ -3,8 +3,9 @@
 use rusqlite::{params, Connection, OptionalExtension, Row};
 
 use crate::models::{
-    Applicability, AppError, ContextItem, ContextItemInput, ContextOrigin, Exercise, GuidanceItem,
-    GuidanceSource, JourneyData, JourneyDay, JourneyVersion, JourneyWeek, Priority, Workout,
+    Applicability, AppError, ContextGroups, ContextItem, ContextItemInput, ContextOrigin, Exercise,
+    GuidanceItem, GuidanceSource, JourneyData, JourneyDay, JourneyVersion, JourneyWeek, PlanData,
+    Priority, Workout,
 };
 use crate::seed::origin_key;
 
@@ -216,6 +217,22 @@ pub fn journey_data(connection: &Connection) -> Result<JourneyData, AppError> {
         guides: guides(connection, &active_version)?,
         goal: setting(connection, "goal")?,
         active_version,
+    })
+}
+
+/// Everything the UI needs from storage, in one query round trip.
+pub fn plan_data(connection: &Connection) -> Result<PlanData, AppError> {
+    let journey = journey_data(connection)?;
+    Ok(PlanData {
+        weeks: journey.weeks,
+        guides: journey.guides,
+        goal: journey.goal,
+        active_version: journey.active_version,
+        versions: plan_versions(connection)?,
+        context: ContextGroups {
+            training: context_items(connection, Some("training"))?,
+            habits: context_items(connection, Some("habits"))?,
+        },
     })
 }
 

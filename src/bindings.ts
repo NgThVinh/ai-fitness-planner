@@ -7,6 +7,7 @@ import * as __TAURI_EVENT from "@tauri-apps/api/event";
 /** Commands */
 export const commands = {
 	getJourneyData: (options?: InvokeOptions) => __TAURI_INVOKE<JourneyData_Serialize>("get_journey_data", undefined, options),
+	getPlanData: (options?: InvokeOptions) => __TAURI_INVOKE<PlanData_Serialize>("get_plan_data", undefined, options),
 	getContextItems: (group: string | null, options?: InvokeOptions) => __TAURI_INVOKE<ContextItem_Serialize[]>("get_context_items", { group }, options),
 	getPlanVersions: (options?: InvokeOptions) => __TAURI_INVOKE<JourneyVersion_Serialize[]>("get_plan_versions", undefined, options),
 	saveContextItem: (input: ContextItemInput_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<ContextItem_Serialize>("save_context_item", { input }, options),
@@ -63,6 +64,21 @@ export type AppError =
 { kind: "locked"; message: string };
 
 export type Applicability = "daily" | "before_session" | "after_session" | "rest_day" | "conditional";
+
+/**  Stored context split into the two groups the Profile screen renders. */
+export type ContextGroups = ContextGroups_Serialize | ContextGroups_Deserialize;
+
+/**  Stored context split into the two groups the Profile screen renders. */
+export type ContextGroups_Deserialize = {
+	training: ContextItem_Deserialize[],
+	habits: ContextItem_Deserialize[],
+};
+
+/**  Stored context split into the two groups the Profile screen renders. */
+export type ContextGroups_Serialize = {
+	training: ContextItem_Serialize[],
+	habits: ContextItem_Serialize[],
+};
 
 export type ContextItem = ContextItem_Serialize | ContextItem_Deserialize;
 
@@ -239,6 +255,38 @@ export type JourneyWeek_Serialize = {
 	phase: string,
 	phaseSequence: number,
 	days: JourneyDay_Serialize[],
+};
+
+/**
+ *  Everything the UI reads from storage in one round trip: the active plan, its guidance,
+ *  the version history and the user's context.
+ */
+export type PlanData = PlanData_Serialize | PlanData_Deserialize;
+
+/**
+ *  Everything the UI reads from storage in one round trip: the active plan, its guidance,
+ *  the version history and the user's context.
+ */
+export type PlanData_Deserialize = {
+	weeks: JourneyWeek_Deserialize[],
+	guides: GuidanceItem_Deserialize[],
+	goal: string,
+	activeVersion: string,
+	versions: JourneyVersion_Deserialize[],
+	context: ContextGroups_Deserialize,
+};
+
+/**
+ *  Everything the UI reads from storage in one round trip: the active plan, its guidance,
+ *  the version history and the user's context.
+ */
+export type PlanData_Serialize = {
+	weeks: JourneyWeek_Serialize[],
+	guides: GuidanceItem_Serialize[],
+	goal: string,
+	activeVersion: string,
+	versions: JourneyVersion_Serialize[],
+	context: ContextGroups_Serialize,
 };
 
 export type Priority = "Quan trọng" | "Khuyến nghị" | "Tùy chọn";

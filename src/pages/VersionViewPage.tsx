@@ -1,9 +1,17 @@
 import { Link } from 'react-router-dom';
 import { Lock } from 'iconoir-react';
-import { versionTwo, journeyWeeks, guidanceItems } from '../mockData';
+import { versionTwo } from '../mockData';
 import { AppShell, GlassCard, PageHeader, SectionHeading, StatusPill } from '../components/Layout';
+import PlanGate from '../components/PlanGate';
+import type { PlanData } from '../data/planStore';
 
 export default function VersionViewPage() {
+  return <PlanGate>{(plan) => <VersionView plan={plan} />}</PlanGate>;
+}
+
+function VersionView({ plan }: { plan: PlanData }) {
+  const journeyWeeks = plan.weeks;
+  const guidanceItems = plan.guides;
   return (
     <AppShell showTabs={false}>
       <PageHeader title="Phiên bản v2" backTo="/versions" action={<StatusPill>Chỉ đọc</StatusPill>} />

@@ -1,10 +1,29 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Plus, EditPencil, ClockRotateRight } from 'iconoir-react';
-import { editableGuidance, editableSessions, phases } from '../mockData';
 import { AppShell, BackButton, GlassCard, SectionHeading, StatusPill } from '../components/Layout';
+import PlanGate from '../components/PlanGate';
+import type { PlanData } from '../data/planStore';
 
 export default function JourneyEditPage() {
+  return <PlanGate>{(plan) => <JourneyEditView plan={plan} />}</PlanGate>;
+}
+
+function JourneyEditView({ plan }: { plan: PlanData }) {
+  const week = plan.weeks[1];
+  const editableSessions = (week?.days ?? []).flatMap((day) => day.workout ? [{
+    id: day.workout.id,
+    day: day.workout.weekday,
+    time: day.workout.time,
+    title: day.workout.title,
+    meta: `${day.workout.time} · ${day.workout.duration} phút · ${day.workout.exercises.length} bài`,
+    changed: false,
+    change: '',
+  }] : []);
+  const editableGuidance = plan.guides.map(({ id, category, title, scope }) => ({ id, category, title, scope }));
+  const phases = plan.weeks
+    .filter((item, index, all) => all.findIndex((entry) => entry.phaseSequence === item.phaseSequence) === index)
+    .map((item) => ({ title: item.phase, meta: `${item.range} · ${item.phaseSequence < (week?.phaseSequence ?? 1) ? 'Đã qua theo lịch' : item.phaseSequence === week?.phaseSequence ? 'Đang diễn ra' : 'Sắp tới'}` }));
   const [tab, setTab] = useState<'schedule' | 'phases' | 'guidance'>('schedule');
   return (
     <AppShell showTabs={false}>
@@ -13,7 +32,7 @@ export default function JourneyEditPage() {
         <div className="draft-banner"><StatusPill tone="warning">Bản nháp · dựa trên v4</StatusPill><p>Phiên bản v4 vẫn áp dụng cho đến khi bạn xác nhận.</p></div>
         <div className="primary-tabs edit-tabs"><button className={tab === 'schedule' ? 'selected' : ''} onClick={() => setTab('schedule')}>Lịch tập</button><button className={tab === 'phases' ? 'selected' : ''} onClick={() => setTab('phases')}>Giai đoạn</button><button className={tab === 'guidance' ? 'selected' : ''} onClick={() => setTab('guidance')}>Hướng dẫn</button></div>
 
-        {tab === 'schedule' ? <section className="section-stack"><SectionHeading title="Tuần 2 · 14–20/12" />
+        {tab === 'schedule' ? <section className="section-stack"><SectionHeading title={week ? `Tuần ${week.week} · ${week.range}` : 'Lịch tập'} />
           {editableSessions.map((item) => <GlassCard className={`editable-row-card ${item.changed ? 'changed' : ''}`} key={item.id}><div className="editable-row"><span className="day-bubble">{item.day}</span><div className="editable-copy"><strong>{item.title}</strong><span>{item.meta}</span>{item.change ? <small>{item.change}</small> : null}</div><Link to="/session/edit" className="small-edit-link"><EditPencil width={15} height={15} />Sửa</Link></div></GlassCard>)}
           <button className="add-row-button"><Plus width={16} height={16} />Thêm buổi tập</button>
           <GlassCard className="helper-note">Khi áp dụng, hệ thống kiểm tra trùng lịch, ngày nghỉ giữa các buổi và khung giờ rảnh của bạn.</GlassCard>

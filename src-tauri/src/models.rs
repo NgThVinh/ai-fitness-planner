@@ -180,6 +180,27 @@ pub struct ContextItemInput {
     pub updated_at: Option<String>,
 }
 
+/// Stored context split into the two groups the Profile screen renders.
+#[derive(Debug, Clone, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct ContextGroups {
+    pub training: Vec<ContextItem>,
+    pub habits: Vec<ContextItem>,
+}
+
+/// Everything the UI reads from storage in one round trip: the active plan, its guidance,
+/// the version history and the user's context.
+#[derive(Debug, Clone, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct PlanData {
+    pub weeks: Vec<JourneyWeek>,
+    pub guides: Vec<GuidanceItem>,
+    pub goal: String,
+    pub active_version: String,
+    pub versions: Vec<JourneyVersion>,
+    pub context: ContextGroups,
+}
+
 /// Errors a command can return. Serialized as a tagged object so the frontend can branch on
 /// `kind` instead of matching message strings.
 #[derive(Debug, Clone, Serialize, Deserialize, Type)]
