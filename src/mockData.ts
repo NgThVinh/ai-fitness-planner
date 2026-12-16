@@ -75,9 +75,30 @@ export function presentation(language: AppLanguage, preferredLanguage: Language)
   const chatMessages: ChatMessage[] = [
     { id: 'm1', sender: 'user', text: ai('demo:requestShort'), time: '09:10' },
     { id: 'm2', sender: 'assistant', contentLanguage: preferredLanguage, text: ai('demo:short'), time: '09:10' },
-    { id: 'm3', sender: 'assistant', contentLanguage: language, text: t('demo:applied'), time: '09:10', variant: 'system' },
+    {
+      id: 'm3', sender: 'assistant', contentLanguage: language, text: t('demo:applied'), time: '09:10', variant: 'system',
+      blocks: [{
+        kind: 'plan_revision',
+        proposalId: 'demo-revision-1',
+        title: t('concierge:applied'),
+        changes: [{ title: t('concierge:warmup'), before: t('concierge:warmupBefore'), after: t('concierge:warmupAfter') }],
+        reason: t('concierge:created'),
+        status: 'approved',
+      }],
+    },
     { id: 'm4', sender: 'user', text: ai('demo:dinner'), time: '09:11' },
-    { id: 'm5', sender: 'assistant', contentLanguage: preferredLanguage, text: ai('demo:remember'), time: '09:11' },
+    {
+      id: 'm5', sender: 'assistant', contentLanguage: preferredLanguage, text: ai('demo:remember'), time: '09:11',
+      blocks: [{
+        kind: 'context_confirmation',
+        proposalId: 'demo-context-1',
+        label: t('concierge:remember'),
+        value: t('concierge:dinner'),
+        purpose: t('concierge:use'),
+        source: t('concierge:extracted'),
+        status: 'pending',
+      }],
+    },
   ];
 
   const chatHistory = [

@@ -5,10 +5,7 @@
   "conversation": "Today · Shorter workout · started at 09:10",
   "applied": "Applied",
   "warmup": "Warm-up",
-  "removed": "Removed",
-  "cooldown": "Glute Bridge · Cooldown shortened to 2 min",
   "created": "Created Journey v4 from v3. Your goal and other workouts are unchanged.",
-  "undo": "Undo",
   "remember": "Remember this habit?",
   "dinner": "Usually eat dinner around 20:30",
   "purpose": "Used for",
@@ -16,9 +13,6 @@
   "source": "Source",
   "extracted": "AI extracted this from your message",
   "decline": "Don’t save",
-  "manage": "View, edit or delete this anytime in",
-  "saved": "Saved",
-  "recorded": "Choice recorded",
   "draft": "Open draft v1",
   "proposal": "Travel week proposal",
   "today": "What’s my workout today?",
@@ -38,5 +32,11 @@
   "clearButton": "Clear history",
   "open": "Open",
   "yesterday": "Yesterday",
-  "lastWeek": "Last week"
+  "lastWeek": "Last week",
+  "pending": "Pending",
+  "approved": "Approved",
+  "declined": "Declined",
+  "approve": "Approve change",
+  "warmupBefore": "5 min",
+  "warmupAfter": "2 min"
 }

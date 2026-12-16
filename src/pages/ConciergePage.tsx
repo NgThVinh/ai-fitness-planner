@@ -1,28 +1,23 @@
 import { useLocale } from '../i18n';
-import { formatFor } from '../i18n/formatters';
 import { useState } from 'react';
-import type { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Check, SendDiagonalSolid, Spark, Xmark, SparkSolid } from 'iconoir-react';
+import { SendDiagonalSolid, SparkSolid } from 'iconoir-react';
 import { usePresentation } from '../data/usePresentation';
-import { AppShell, GlassCard, PrimaryButton, SecondaryButton, StatusPill } from '../components/Layout';
+import { AppShell } from '../components/Layout';
+import { MessageBlocks } from '../components/MessageBlocks';
 import PlanGate from '../components/PlanGate';
-import type { PlanData } from '../data/planStore';
+import type { ChatMessage, ProposalStatus } from '../types';
 
 export default function ConciergePage() {
-  return <PlanGate>{(plan) => <ConciergeView plan={plan} />}</PlanGate>;
+  return <PlanGate>{() => <ConciergeView />}</PlanGate>;
 }
 
-function ConciergeView({ plan }: { plan: PlanData }) {
-  const { t, language } = useLocale();
-  const fmt = formatFor(language);
+function ConciergeView() {
+  const { t } = useLocale();
   const { chatMessages } = usePresentation();
-  const todayWorkout = plan.weeks[1]?.days[0]?.workout;
   const location = useLocation();
-  const [showMemory, setShowMemory] = useState(true);
   const [draft, setDraft] = useState(() => typeof location.state?.draft === 'string' ? location.state.draft : '');
-  const [saved, setSaved] = useState(false);
-  const [sent, setMessages] = useState<typeof chatMessages>([]);
+  const [sent, setMessages] = useState<ChatMessage[]>([]);
   const messages = [...chatMessages, ...sent];
 
   const sendMessage = () => {
@@ -32,6 +27,21 @@ function ConciergeView({ plan }: { plan: PlanData }) {
     setDraft('');
   };
 
+  /**
+   * Proposals stay pending until the user decides. Approving here only records the choice in the
+   * conversation; applying it is the backend's job, so nothing is written from the chat itself.
+   */
+  const decide = (proposalId: string, status: Exclude<ProposalStatus, 'pending'>) => {
+    setMessages((current) => current.map((message) => {
+      if (!message.blocks?.some((block) => 'proposalId' in block && block.proposalId === proposalId)) return message;
+      return {
+        ...message,
+        blocks: message.blocks.map((block) => 'proposalId' in block && block.proposalId === proposalId
+          ? { ...block, status } : block),
+      };
+    }));
+  };
+
   return (
     <AppShell active="concierge" className="chat-frame">
       <div className="chat-page">
@@ -39,35 +49,17 @@ function ConciergeView({ plan }: { plan: PlanData }) {
         <div className="chat-scroll-area">
           <div className="chat-date-label">{t('concierge:conversation')}</div>
           {messages.map((message) => (
-            <div className={`message-row ${message.sender === 'user' ? 'from-user' : 'from-assistant'}`} key={message.id}>
-              {message.sender === 'assistant' ? <div className="mini-avatar"><SparkSolid width={14} height={14} /></div> : null}
-              <div className={`message-bubble ${message.variant === 'system' ? 'system-bubble' : ''}`}>
-                <span lang={message.contentLanguage}>{message.text}</span>
-                <span className="message-time">{message.time}</span>
+            <div className="message-entry" key={message.id}>
+              <div className={`message-row ${message.sender === 'user' ? 'from-user' : 'from-assistant'}`}>
+                {message.sender === 'assistant' ? <div className="mini-avatar"><SparkSolid width={14} height={14} /></div> : null}
+                <div className={`message-bubble ${message.variant === 'system' ? 'system-bubble' : ''}`}>
+                  <span lang={message.contentLanguage}>{message.text}</span>
+                  <span className="message-time">{message.time}</span>
+                </div>
               </div>
+              {message.blocks?.length ? <MessageBlocks blocks={message.blocks} onDecide={decide} /> : null}
             </div>
           ))}
-
-          <GlassCard className="change-summary-card">
-            <div className="change-summary-top"><div><EyebrowText>{t('concierge:applied')}</EyebrowText><strong>{todayWorkout?.title ?? t('workout')}</strong></div><StatusPill tone="primary">{fmt.minutes(todayWorkout?.duration ?? 0)}</StatusPill></div>
-            <div className="summary-exercise"><span>{t('concierge:warmup')}</span><del>{fmt.minutes(5)}</del><b>→ {fmt.minutes(2)}</b></div>
-            {(todayWorkout?.exercises ?? []).map((exercise) => <div className="summary-exercise" key={exercise.id}><span>{exercise.name}</span><b>{fmt.dose(exercise)}</b></div>)}
-            <div className="summary-removed"><span>{t('concierge:removed')}</span><p>{t('concierge:cooldown')}</p></div>
-            <div className="summary-footer">{t('concierge:created')}</div>
-            <div className="inline-actions"><button className="text-button">{t('concierge:undo')}</button><Link className="text-button" to="/session">{t('view')}</Link></div>
-          </GlassCard>
-
-          {showMemory && !saved ? (
-            <GlassCard className="memory-prompt-card">
-              <button className="close-modal-button" onClick={() => setShowMemory(false)} aria-label={t('close')}><Xmark width={17} height={17} /></button>
-              <div className="memory-title"><Spark width={17} height={17} /><strong>{t('concierge:remember')}</strong></div>
-              <p>{t('concierge:dinner')}</p>
-              <div className="memory-meta"><span>{t('concierge:purpose')}</span><strong>{t('concierge:use')}</strong><span>{t('concierge:source')}</span><strong>{t('concierge:extracted')}</strong></div>
-              <div className="memory-actions"><SecondaryButton onClick={() => { setSaved(true); setShowMemory(false); }}>{t('concierge:decline')}</SecondaryButton><PrimaryButton onClick={() => { setSaved(true); setShowMemory(false); }}>{t('save')}</PrimaryButton></div>
-              <small>{t('concierge:manage')} <Link to="/profile">{t('profile')}</Link>.</small>
-            </GlassCard>
-          ) : null}
-          {saved ? <div className="saved-note"><Check width={15} height={15} />{showMemory ? t('concierge:saved') : t('concierge:recorded')}</div> : null}
         </div>
 
         <div className="chat-shortcuts"><Link to="/plan-preview">{t('concierge:draft')}</Link><Link to="/revision">{t('concierge:proposal')}</Link></div>
@@ -79,8 +71,4 @@ function ConciergeView({ plan }: { plan: PlanData }) {
       </div>
     </AppShell>
   );
-}
-
-function EyebrowText({ children }: { children: ReactNode }) {
-  return <span className="eyebrow">{children}</span>;
 }

@@ -5,10 +5,7 @@
   "conversation": "Hôm nay · Rút ngắn buổi hôm nay · bắt đầu 09:10",
   "applied": "Đã áp dụng",
   "warmup": "Khởi động",
-  "removed": "Lược bỏ",
-  "cooldown": "Glute Bridge · Thả lỏng rút còn 2 phút",
   "created": "Đã tạo Lộ trình v4 từ v3 · Goal và các buổi khác không đổi.",
-  "undo": "Hoàn tác",
   "remember": "Ghi nhớ thói quen?",
   "dinner": "Thường ăn tối khoảng 20:30",
   "purpose": "Dùng cho",
@@ -16,9 +13,6 @@
   "source": "Nguồn",
   "extracted": "AI trích xuất từ tin nhắn của bạn",
   "decline": "Không lưu",
-  "manage": "Bạn có thể xem, sửa hoặc xóa bất cứ lúc nào trong",
-  "saved": "Đã lưu",
-  "recorded": "Đã ghi nhận lựa chọn của bạn",
   "draft": "Mở bản nháp v1",
   "proposal": "Đề xuất tuần đi công tác",
   "today": "Hôm nay tôi tập gì?",
@@ -38,5 +32,11 @@
   "clearButton": "Xóa lịch sử",
   "open": "Đang mở",
   "yesterday": "Hôm qua",
-  "lastWeek": "Tuần trước"
+  "lastWeek": "Tuần trước",
+  "pending": "Chờ xác nhận",
+  "approved": "Đã duyệt",
+  "declined": "Đã từ chối",
+  "approve": "Duyệt thay đổi",
+  "warmupBefore": "5 phút",
+  "warmupAfter": "2 phút"
 }
