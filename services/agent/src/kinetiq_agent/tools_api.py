@@ -37,7 +37,9 @@ class ToolApi:
         return response.json()
 
     async def today_plan(self, account_id: str, timezone: str) -> Any:
-        return await self._request("GET", "/internal/tools/today-plan", params={"accountId": account_id, "timezone": timezone})
+        return await self._request(
+            "GET", "/internal/tools/today-plan", params={"accountId": account_id, "timezone": timezone}
+        )
 
     async def journey_summary(self, account_id: str) -> Any:
         return await self._request("GET", "/internal/tools/journey-summary", params={"accountId": account_id})

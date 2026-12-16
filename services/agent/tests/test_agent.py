@@ -67,7 +67,11 @@ async def test_write_tool_records_a_proposal_and_never_claims_it_applied(agent):
         result = await agent.run("Move Friday to Saturday", deps=context)
     assert tools.calls == [("plan_revision", ("acct-1",))]
     assert context.proposals == [
-        {"proposalId": "revision-1", "kind": "plan_revision", "payload": {"proposalId": "revision-1", "status": "proposed"}}
+        {
+            "proposalId": "revision-1",
+            "kind": "plan_revision",
+            "payload": {"proposalId": "revision-1", "status": "proposed"},
+        }
     ]
     assert "not applied" in result.output
 
@@ -77,6 +81,8 @@ async def test_tool_api_failure_surfaces_instead_of_being_invented(agent):
         async def today_plan(self, account_id: str, timezone: str) -> Any:
             raise RuntimeError("Rust API unreachable")
 
-    with agent.override(model=TestModel(call_tools=["get_today_plan"])):
-        with pytest.raises(Exception):
-            await agent.run("What do I train today?", deps=deps(Broken()))
+    with (
+        agent.override(model=TestModel(call_tools=["get_today_plan"])),
+        pytest.raises(RuntimeError, match="unreachable"),
+    ):
+        await agent.run("What do I train today?", deps=deps(Broken()))

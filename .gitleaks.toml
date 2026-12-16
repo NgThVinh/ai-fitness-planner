@@ -1,0 +1,10 @@
+# Extends the default rules. Only synthetic test material is allowlisted.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Synthetic fixtures that are public test material, never deployment credentials"
+paths = [
+  '''backend/tests/fixtures/test-only-private\.pem''',
+  '''backend/tests/fixtures/test-only-public\.pem''',
+]

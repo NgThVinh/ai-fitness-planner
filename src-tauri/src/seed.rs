@@ -1,19 +1,25 @@
 //! First-run fixtures, ported from the artboard data in `src/mockData.ts`.
 //!
 //! Seeding only happens when the database has no journey weeks, so a user's edits are
-//! never overwritten.
+//! never overwritten. Normal builds never seed, so the fixture code is gated behind the
+//! `demo` feature and tests; only the enum key helpers are always compiled.
 
+use crate::models::ContextOrigin;
+
+#[cfg(any(feature = "demo", test))]
 use rusqlite::{params, Connection};
 
+#[cfg(any(feature = "demo", test))]
 use crate::models::{
-    Applicability, AppError, ContextItemInput, ContextOrigin, GuidanceItem, JourneyVersion,
-    JourneyWeek, Priority,
+    Applicability, AppError, ContextItemInput, GuidanceItem, JourneyVersion, JourneyWeek, Priority,
 };
 
 /// The fixtures live in `shared/seed.json`, which `src/mockData.ts` also reads, so the
 /// artboard data and the seeded database can never drift apart.
+#[cfg(any(feature = "demo", test))]
 const SEED_JSON: &str = include_str!("../../shared/seed.json");
 
+#[cfg(any(feature = "demo", test))]
 #[derive(serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SeedFile {
@@ -25,6 +31,7 @@ pub struct SeedFile {
     pub context: SeedContext,
 }
 
+#[cfg(any(feature = "demo", test))]
 #[derive(serde::Deserialize)]
 pub struct SeedContext {
     training: Vec<ContextItemInput>,
@@ -37,12 +44,14 @@ pub fn seed_file_for_test() -> Result<SeedFile, AppError> {
     seed_file()
 }
 
+#[cfg(any(feature = "demo", test))]
 fn seed_file() -> Result<SeedFile, AppError> {
     serde_json::from_str(SEED_JSON)
         .map_err(|error| AppError::Storage(format!("Không đọc được shared/seed.json: {error}")))
 }
 
 /// Insert the fixtures when the database has no journey weeks yet.
+#[cfg(any(feature = "demo", test))]
 pub fn seed_if_empty(connection: &Connection) -> Result<(), AppError> {
     let count: i64 = connection
         .query_row("SELECT COUNT(*) FROM journey_week", [], |row| row.get(0))
@@ -67,6 +76,7 @@ pub fn seed_if_empty(connection: &Connection) -> Result<(), AppError> {
     }
 }
 
+#[cfg(any(feature = "demo", test))]
 fn insert_all(connection: &Connection) -> Result<(), AppError> {
     let map = |error: rusqlite::Error| AppError::Storage(format!("Không ghi được seed: {error}"));
     let seed = seed_file()?;
@@ -240,6 +250,7 @@ fn insert_all(connection: &Connection) -> Result<(), AppError> {
 
 /// Stable storage keys for the enums. They match the serde wire names so a row can be read
 /// back into the same variant.
+#[cfg(any(feature = "demo", test))]
 pub fn priority_key(value: Priority) -> &'static str {
     match value {
         Priority::Important => "important",
@@ -248,6 +259,7 @@ pub fn priority_key(value: Priority) -> &'static str {
     }
 }
 
+#[cfg(any(feature = "demo", test))]
 pub fn applicability_key(value: Applicability) -> &'static str {
     match value {
         Applicability::Daily => "daily",
