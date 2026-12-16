@@ -1,6 +1,6 @@
 # KINETIQ API foundation
 
-Rust Axum service with SQLx PostgreSQL migrations. Health endpoints are public. GET /v1/me requires configured signature verification. Journey endpoints and mobile sign-in are not implemented.
+Rust Axum service with SQLx PostgreSQL migrations. Health endpoints are public. Account, Journey, context and synchronization endpoints require configured signature verification. Mobile sign-in and client service integration remain pending. See [API contracts](../docs/backend_api.md).
 
 ## Run
 
@@ -31,6 +31,6 @@ Configure all four variables together to enable the account route.
 
 With no variables, /v1/me returns 503 AUTH_UNAVAILABLE. Partial or invalid configuration stops startup. Missing or invalid tokens return 401 with a Bearer challenge. Verification accepts RS256 only, requires expiration/issuer/audience/subject, checks not-before when present, and allows 30 seconds of clock skew. Tokens cannot supply key URLs or choose algorithms. The endpoint never accepts a client-supplied account ID and returns no-store responses.
 
-This is a static trusted-key adapter. The provider must issue API access tokens with the configured audience. ID tokens are not accepted as API credentials. Provider selection, discovery/JWKS fetching, automatic key rotation, token revocation and mobile authorization-code/PKCE integration remain pending. Rotate the configured public key and restart the service when using this adapter. Live provider integration and PostgreSQL-backed account tests remain unverified locally.
+This is a static trusted-key adapter. The provider must issue API access tokens with the configured audience. ID tokens are not accepted as API credentials. Provider selection, discovery/JWKS fetching, automatic key rotation, token revocation and mobile authorization-code/PKCE integration remain pending. Rotate the configured public key and restart the service when using this adapter. PostgreSQL-backed tests have passed locally. Live provider integration remains unverified.
 
 The PEM files under tests/fixtures are synthetic public test material and must never be used in deployments. Deployment configuration should mount its provider public key separately.

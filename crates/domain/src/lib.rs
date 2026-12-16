@@ -3,6 +3,7 @@
 
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
+pub mod plan;
 
 macro_rules! id {
     ($name:ident) => {
@@ -10,6 +11,9 @@ macro_rules! id {
         #[serde(transparent)]
         pub struct $name(Uuid);
         impl $name {
+            pub fn as_uuid(self) -> Uuid {
+                self.0
+            }
             pub fn parse(value: &str) -> Result<Self, uuid::Error> {
                 Uuid::parse_str(value).map(Self)
             }
@@ -95,12 +99,16 @@ impl ScheduleSnapshot {
     pub fn validate(&self) -> Result<(), ValidationError> {
         let mut ids = std::collections::HashSet::new();
         for session in &self.sessions {
-            if !ids.insert(session.id) { return Err(ValidationError::DuplicateSession); }
+            if !ids.insert(session.id) {
+                return Err(ValidationError::DuplicateSession);
+            }
             end(session)?;
         }
         for (index, session) in self.sessions.iter().enumerate() {
             for other in &self.sessions[index + 1..] {
-                if overlaps(session, other)? { return Err(ValidationError::ScheduleConflict); }
+                if overlaps(session, other)? {
+                    return Err(ValidationError::ScheduleConflict);
+                }
             }
         }
         Ok(())
@@ -108,8 +116,13 @@ impl ScheduleSnapshot {
 }
 
 fn end(session: &ScheduledSession) -> Result<i64, ValidationError> {
-    if session.duration_minutes == 0 { return Err(ValidationError::InvalidDuration); }
-    session.start.0.checked_add(i64::from(session.duration_minutes) * 60)
+    if session.duration_minutes == 0 {
+        return Err(ValidationError::InvalidDuration);
+    }
+    session
+        .start
+        .0
+        .checked_add(i64::from(session.duration_minutes) * 60)
         .ok_or(ValidationError::InvalidTimestamp)
 }
 
@@ -123,22 +136,37 @@ pub fn reschedule(
     base: &ScheduleSnapshot,
     request: &PendingOperation,
 ) -> Result<ScheduleSnapshot, ValidationError> {
-    if request.contract_version != 1 { return Err(ValidationError::UnsupportedContract); }
-    if request.aggregate_id != base.journey_id { return Err(ValidationError::WrongJourney); }
-    if request.base_version_id != base.version_id || request.expected_server_revision != base.server_revision {
+    if request.contract_version != 1 {
+        return Err(ValidationError::UnsupportedContract);
+    }
+    if request.aggregate_id != base.journey_id {
+        return Err(ValidationError::WrongJourney);
+    }
+    if request.base_version_id != base.version_id
+        || request.expected_server_revision != base.server_revision
+    {
         return Err(ValidationError::StaleVersion);
     }
-    if request.candidate_version_id == base.version_id { return Err(ValidationError::ReusedVersionId); }
+    if request.candidate_version_id == base.version_id {
+        return Err(ValidationError::ReusedVersionId);
+    }
     let mut dependencies = std::collections::HashSet::new();
     for id in &request.dependency_operation_ids {
-        if *id == request.operation_id || !dependencies.insert(*id) { return Err(ValidationError::InvalidDependency); }
+        if *id == request.operation_id || !dependencies.insert(*id) {
+            return Err(ValidationError::InvalidDependency);
+        }
     }
     base.validate()?;
     let Operation::Reschedule(change) = &request.operation;
     let mut candidate = base.clone();
-    let session = candidate.sessions.iter_mut().find(|session| session.id == change.session_id)
+    let session = candidate
+        .sessions
+        .iter_mut()
+        .find(|session| session.id == change.session_id)
         .ok_or(ValidationError::SessionNotFound)?;
-    if session.start == change.start { return Err(ValidationError::NoChange); }
+    if session.start == change.start {
+        return Err(ValidationError::NoChange);
+    }
     session.start = change.start;
     candidate.version_id = request.candidate_version_id;
     candidate.validate()?;

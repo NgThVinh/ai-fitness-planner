@@ -41,3 +41,15 @@ Configuration and HTTP tests run locally. PostgreSQL migration and constraint te
 GET /v1/me now verifies RS256 bearer tokens against a configured issuer, dedicated API audience and trusted public key before resolving account data. Account creation and default context storage share a transaction. Local tests cover claim/signature rejection and protected-route behavior. The database integration suite also covers stable issuer/subject resolution and distinct issuers. It remains pending PostgreSQL execution.
 
 The current adapter uses a static key. Identity-provider selection, live issuer/JWKS integration and rotation, revocation behavior, mobile PKCE login and secure token storage remain pending. No production provider or credential was selected or provisioned.
+
+## Journey, synchronization and context services
+
+Journey creation, typed full-content snapshots, revision drafts, explicit approval, cancellation and single-session rescheduling are implemented behind authentication. Transactions enforce ownership, one active version, stale-base checks, immutable activated content and operation deduplication. Snapshot content currently uses typed JSON with relational Goal/Journey/version references. Full child-table normalization and Goal-edit workflows remain pending.
+
+The account change feed supports scoped, expiring opaque cursors and bounded pull pages. Ordered planning batch submission stops on the first failure. The server accepts the same rescheduling contract persisted by the native offline service. Native acknowledgement handling atomically updates accepted schedule projections and queue status. The client network worker, authenticated bootstrap and conflict UI remain pending.
+
+Context storage, purpose permissions, revocation, deletion tombstones and independent preferences are implemented. Context deduplication retains request digests instead of deleted personal values. Personalization retrieval filters by granted purpose and validity. All new PostgreSQL lifecycle, concurrent approval, isolation, idempotency, sync-cursor and context-privacy tests have now passed locally against portable PostgreSQL 17.12. This supersedes the earlier local database verification limitation.
+
+See [backend API](backend_api.md) for exact interfaces and limitations. A non-root container and Compose development template are included but have not been built here. AI/search integration, live identity-provider setup, frontend service integration, operational release checks and iOS remain incomplete.
+
+Latest verification passed 16 backend tests including PostgreSQL and authenticated HTTP integration, 11 shared-domain tests, 15 native tests, 30 frontend tests and TypeScript checking. The PostgreSQL suite also passed on a freshly created database. Verification recovered from exhausted disk space by removing disposable backend/domain build caches and the PostgreSQL download archive. Test debug symbols are disabled in the backend profile to prevent oversized Windows PDB output. The temporary database was stopped after verification.
