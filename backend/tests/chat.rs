@@ -47,6 +47,49 @@ async fn provider_configuration_and_response_contract() {
 }
 
 #[tokio::test]
+async fn incomplete_or_failed_provider_output_is_never_reported_as_success() {
+    let app = Router::new()
+        .route(
+            "/incomplete",
+            post(|| async {
+                Json(
+                    json!({"choices":[{"message":{"content":"partial"},"finish_reason":"length"}]}),
+                )
+            }),
+        )
+        .route(
+            "/error",
+            post(|| async {
+                (
+                    axum::http::StatusCode::INTERNAL_SERVER_ERROR,
+                    "provider-private-diagnostics",
+                )
+            }),
+        );
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let host = listener.local_addr().unwrap();
+    let task = tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+    let incomplete = Provider::new(
+        &format!("http://{host}/incomplete"),
+        "test".into(),
+        "synthetic".into(),
+    )
+    .unwrap();
+    assert_eq!(
+        incomplete.complete(vec![]).await.unwrap_err(),
+        "AI_INCOMPLETE_RESPONSE"
+    );
+    let failed = Provider::new(
+        &format!("http://{host}/error"),
+        "test".into(),
+        "synthetic".into(),
+    )
+    .unwrap();
+    assert_eq!(failed.complete(vec![]).await.unwrap_err(), "AI_UNAVAILABLE");
+    task.abort();
+}
+
+#[tokio::test]
 #[ignore = "requires PostgreSQL; included in CI"]
 async fn conversation_retries_and_deletion_preserve_other_modules() {
     let pool =
