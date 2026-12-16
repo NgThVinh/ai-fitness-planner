@@ -53,3 +53,9 @@ Context storage, purpose permissions, revocation, deletion tombstones and indepe
 See [backend API](backend_api.md) for exact interfaces and limitations. A non-root container and Compose development template are included but have not been built here. AI/search integration, live identity-provider setup, frontend service integration, operational release checks and iOS remain incomplete.
 
 Latest verification passed 16 backend tests including PostgreSQL and authenticated HTTP integration, 11 shared-domain tests, 15 native tests, 30 frontend tests and TypeScript checking. The PostgreSQL suite also passed on a freshly created database. Verification recovered from exhausted disk space by removing disposable backend/domain build caches and the PostgreSQL download archive. Test debug symbols are disabled in the backend profile to prevent oversized Windows PDB output. The temporary database was stopped after verification.
+
+## Conversation milestone
+
+A configurable Chat Completions-compatible HTTP adapter now supports persistent, account-scoped conversations. It uses backend-only credentials, request/response size limits, timeout and redirect restrictions. Message retries preserve saved results and original generation language. A database lease prevents overlapping generation in one conversation, and attempt-based usage limits include retries. Conversation deletion cannot restore a pending response after its row was removed.
+
+The adapter and conversation service have passed local mock-provider and PostgreSQL tests. This is read-only conversation functionality. Streaming, planning tools, web retrieval, content generation/evaluation and frontend integration remain pending. No live model endpoint or production credential has been configured or called.

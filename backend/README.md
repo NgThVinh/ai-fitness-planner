@@ -34,3 +34,11 @@ With no variables, /v1/me returns 503 AUTH_UNAVAILABLE. Partial or invalid confi
 This is a static trusted-key adapter. The provider must issue API access tokens with the configured audience. ID tokens are not accepted as API credentials. Provider selection, discovery/JWKS fetching, automatic key rotation, token revocation and mobile authorization-code/PKCE integration remain pending. Rotate the configured public key and restart the service when using this adapter. PostgreSQL-backed tests have passed locally. Live provider integration remains unverified.
 
 The PEM files under tests/fixtures are synthetic public test material and must never be used in deployments. Deployment configuration should mount its provider public key separately.
+
+## AI adapter
+
+Set KINETIQ_AI_ENDPOINT to the complete Chat Completions URL, KINETIQ_AI_MODEL to a supported model and KINETIQ_AI_KEY to a backend secret. All three are required together. No default model or vendor is selected. Remote endpoints require HTTPS. Plain HTTP is limited to loopback for isolated development tests. Redirects are disabled and requests time out after 45 seconds.
+
+POST /v1/conversations/{id}/messages accepts id and text. GET on that path returns saved turns. DELETE /v1/conversations/{id} removes the conversation without removing profile or plan data. Generation follows the stored AI language at request creation, with up to eight previous completed turns. No durable personal context is sent automatically.
+
+The current adapter provides read-only conversation without web search or plan-write tools. It must not report an applied plan change. Generation is unavailable when provider configuration is absent. Interrupted turns retain user input and can be retried after their lease expires. There is a 60-attempt hourly account limit, including retries. Requests use store=false, but actual provider retention and compatibility must still be reviewed before live use.

@@ -3,7 +3,9 @@ use serde::Serialize;
 use sqlx::PgPool;
 use std::{net::SocketAddr, time::Duration};
 pub mod account;
+pub mod ai;
 pub mod auth;
+pub mod chat;
 pub mod context;
 pub mod journey;
 pub mod reschedule;
@@ -53,6 +55,14 @@ pub fn router(pool: PgPool) -> Router {
 }
 
 pub fn router_with_auth(pool: PgPool, verifier: Option<std::sync::Arc<auth::Verifier>>) -> Router {
+    router_with_services(pool, verifier, None)
+}
+
+pub fn router_with_services(
+    pool: PgPool,
+    verifier: Option<std::sync::Arc<auth::Verifier>>,
+    provider: Option<std::sync::Arc<ai::Provider>>,
+) -> Router {
     let protected = Router::new()
         .route("/v1/me", get(account::me))
         .route("/v1/journeys", get(journey::list))
@@ -68,6 +78,15 @@ pub fn router_with_auth(pool: PgPool, verifier: Option<std::sync::Arc<auth::Veri
             axum::routing::post(reschedule::submit),
         )
         .route("/v1/context", get(context::list))
+        .route(
+            "/v1/conversations/{id}/messages",
+            get(chat::history).post(chat::send),
+        )
+        .route(
+            "/v1/conversations/{id}",
+            axum::routing::delete(chat::remove),
+        )
+        .layer(axum::Extension(provider))
         .route(
             "/v1/context/operations",
             axum::routing::post(context::submit),

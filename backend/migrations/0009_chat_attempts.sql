@@ -1,0 +1,1 @@
+ALTER TABLE chat_turn ADD COLUMN attempts INTEGER NOT NULL DEFAULT 1 CHECK(attempts>0);

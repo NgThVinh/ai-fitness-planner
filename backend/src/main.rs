@@ -1,4 +1,4 @@
-use kinetiq_api::{Config, MIGRATOR, auth::Verifier, connect, router_with_auth};
+use kinetiq_api::{Config, MIGRATOR, auth::Verifier, connect};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -21,9 +21,14 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .map_err(|_| "Database migration failed")?;
     let listener = tokio::net::TcpListener::bind(config.bind).await?;
     tracing::info!(address = %listener.local_addr()?, "API listening");
-    axum::serve(listener, router_with_auth(pool.clone(), verifier))
-        .with_graceful_shutdown(shutdown())
-        .await?;
+    let provider = kinetiq_api::ai::Provider::from_environment(|key| std::env::var(key).ok())?
+        .map(std::sync::Arc::new);
+    axum::serve(
+        listener,
+        kinetiq_api::router_with_services(pool.clone(), verifier, provider),
+    )
+    .with_graceful_shutdown(shutdown())
+    .await?;
     pool.close().await;
     Ok(())
 }
