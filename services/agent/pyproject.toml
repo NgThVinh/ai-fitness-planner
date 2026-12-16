@@ -1,0 +1,28 @@
+[project]
+name = "kinetiq-agent"
+version = "0.1.0"
+description = "KINETIQ AI Agent service: conversation loop, tools and proposals for the Rust API"
+requires-python = ">=3.12"
+dependencies = [
+    "pydantic-ai-slim[anthropic]==2.81.0",
+    "fastapi==0.168.1",
+    "uvicorn==0.57.0",
+    "pydantic-settings==2.16.4",
+    "httpx==0.29.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+    "pytest-asyncio==1.5.0",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
