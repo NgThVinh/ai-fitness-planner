@@ -20,6 +20,12 @@ Identity is keyed by verified issuer and subject. Email is not an account identi
 
 ## Authentication configuration
 
+For automatic signing-key refresh, configure KINETIQ_AUTH_ISSUER, KINETIQ_AUTH_AUDIENCE and KINETIQ_AUTH_JWKS_URL. The JWKS URL must be a trusted HTTPS endpoint supplied by deployment configuration. Do not configure KEY_ID or PUBLIC_KEY_PATH in this mode. The API never follows key URLs supplied by tokens and does not perform issuer discovery.
+
+The verifier supports RSA/RS256 verification keys of 2048–8192 bits. It caches a validated key set for ten minutes and may refresh on an unknown key ID, with a thirty-second minimum interval between attempts. Concurrent refreshes share one lock. Refresh requests have a five-second timeout, a 256 KiB response limit and no redirects. A valid refreshed set replaces the old set, including removed keys. Expired cached keys are not used after a failed refresh. Temporary key-provider failure returns AUTH_UNAVAILABLE. A fresh cached known key remains usable until its cache lifetime expires. This is signing-key refresh, not immediate per-token revocation.
+
+The following static-key alternative remains available for controlled deployments.
+
 Configure all four variables together to enable the account route.
 
 | Variable | Meaning |
@@ -31,7 +37,7 @@ Configure all four variables together to enable the account route.
 
 With no variables, /v1/me returns 503 AUTH_UNAVAILABLE. Partial or invalid configuration stops startup. Missing or invalid tokens return 401 with a Bearer challenge. Verification accepts RS256 only, requires expiration/issuer/audience/subject, checks not-before when present, and allows 30 seconds of clock skew. Tokens cannot supply key URLs or choose algorithms. The endpoint never accepts a client-supplied account ID and returns no-store responses.
 
-This is a static trusted-key adapter. The provider must issue API access tokens with the configured audience. ID tokens are not accepted as API credentials. Provider selection, discovery/JWKS fetching, automatic key rotation, token revocation and mobile authorization-code/PKCE integration remain pending. Rotate the configured public key and restart the service when using this adapter. PostgreSQL-backed tests have passed locally. Live provider integration remains unverified.
+The provider must issue API access tokens with the configured audience. ID tokens are not accepted as API credentials. Provider selection, issuer discovery, token revocation and mobile authorization-code/PKCE integration remain pending. Static-key deployments require a public-key replacement and restart for rotation. PostgreSQL-backed tests have passed locally. JWKS transport and rotation tests use an isolated mock endpoint; live provider integration remains unverified.
 
 The PEM files under tests/fixtures are synthetic public test material and must never be used in deployments. Deployment configuration should mount its provider public key separately.
 

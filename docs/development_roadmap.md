@@ -59,3 +59,7 @@ Latest verification passed 16 backend tests including PostgreSQL and authenticat
 A configurable Chat Completions-compatible HTTP adapter now supports persistent, account-scoped conversations. It uses backend-only credentials, request/response size limits, timeout and redirect restrictions. Message retries preserve saved results and original generation language. A database lease prevents overlapping generation in one conversation, and attempt-based usage limits include retries. Conversation deletion cannot restore a pending response after its row was removed.
 
 The adapter and conversation service have passed local mock-provider and PostgreSQL tests. This is read-only conversation functionality. Streaming, planning tools, web retrieval, content generation/evaluation and frontend integration remain pending. No live model endpoint or production credential has been configured or called.
+
+## Signing-key refresh milestone
+
+The authentication boundary now also supports a deployment-configured HTTPS JWKS endpoint, without selecting a provider. It validates RS256 key metadata and size, caches and atomically replaces key sets, backs off unknown-key refreshes, rejects expired-cache use during outages and preserves issuer/audience validation. Mock transport, signed-token, rotation, removal and outage tests cover this path. Static PEM configuration remains supported. Issuer discovery, per-token revocation, mobile PKCE and secure token storage remain pending.
