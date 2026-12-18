@@ -1,0 +1,14 @@
+[package]
+name = "kinetiq-auth"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+url = "2"
+sha2 = "0.10"
+base64 = "0.22"
+rand = "0.8"
+zeroize = "1"
+
+[profile.test]
+debug = 0

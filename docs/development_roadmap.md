@@ -63,3 +63,7 @@ The adapter and conversation service have passed local mock-provider and Postgre
 ## Signing-key refresh milestone
 
 The authentication boundary now also supports a deployment-configured HTTPS JWKS endpoint, without selecting a provider. It validates RS256 key metadata and size, caches and atomically replaces key sets, backs off unknown-key refreshes, rejects expired-cache use during outages and preserves issuer/audience validation. Mock transport, signed-token, rotation, removal and outage tests cover this path. Static PEM configuration remains supported. Issuer discovery, per-token revocation, mobile PKCE and secure token storage remain pending.
+
+## Native PKCE protocol core
+
+The new `crates/auth` library implements authorization URL generation and an expiring, single-use callback state machine with S256 PKCE. It uses operating-system randomness and zeroizing buffers for verifier/code material. Unit tests cover the standard challenge vector, callback substitution, state mismatch, duplicates, expiry, denial and replay. CI runs this independent crate. This core is not yet wired to Tauri, provider token exchange or secure token persistence. The profile sign-in UI remains unavailable until those adapters are implemented and verified.

@@ -52,4 +52,5 @@ jobs:
       - run: cargo test --locked
         working-directory: src-tauri
       - run: cargo test --locked --manifest-path crates/domain/Cargo.toml
+      - run: cargo test --locked --manifest-path crates/auth/Cargo.toml
       - run: git diff --exit-code -- src/bindings.ts
