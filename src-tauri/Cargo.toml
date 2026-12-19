@@ -34,6 +34,12 @@ specta-typescript = "0.0.16"
 tauri-specta = { version = "=2.0.0-rc.30", features = ["derive", "typescript"] }
 
 
+# Keep native debug caches manageable on development machines. Level 1 retains
+# line information; set CARGO_PROFILE_DEV_DEBUG=2 when inspecting local variables.
+[profile.dev]
+debug = 1
+incremental = false
+
 # Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration
 [profile.release]
 codegen-units = 1

@@ -25,3 +25,5 @@ Run `bun run test`, `bun run build` and `bun run build:demo`. From src-tauri run
 CI checks both frontend modes, Rust tests and binding freshness. Android release signing and physical-device validation remain separate release tasks.
 
 See [PRD](docs/prd.md), [progress](docs/development_roadmap.md) and [offline contract](docs/offline_contract.md).
+
+Native development builds retain line-level debug information and disable incremental compilation to limit disk usage. Set `CARGO_PROFILE_DEV_DEBUG=2` when full variable inspection is needed. Cargo regenerates removed build artifacts. Application databases are stored separately from `src-tauri/target`.
