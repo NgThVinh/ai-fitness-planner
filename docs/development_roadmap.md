@@ -67,3 +67,7 @@ The authentication boundary now also supports a deployment-configured HTTPS JWKS
 ## Native PKCE protocol core
 
 The new `crates/auth` library implements authorization URL generation and an expiring, single-use callback state machine with S256 PKCE. It uses operating-system randomness and zeroizing buffers for verifier/code material. Unit tests cover the standard challenge vector, callback substitution, state mismatch, duplicates, expiry, denial and replay. CI runs this independent crate. This core is not yet wired to Tauri, provider token exchange or secure token persistence. The profile sign-in UI remains unavailable until those adapters are implemented and verified.
+
+## Native token transport
+
+The auth crate now exchanges accepted authorization codes through a bounded HTTPS client, validates API identity via the configured account endpoint and handles refresh-token rotation. Sessions keep credentials in native memory, bind refresh to the original provider/API configuration and reject account changes. Mock OAuth/API tests cover form fields, malformed tokens, redirects, provider errors and refresh behavior. This supersedes the token-exchange limitation above. Tauri wiring, protected persistent storage, serialized refresh coordination and actual provider/device verification remain pending.

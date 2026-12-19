@@ -6,6 +6,7 @@ use sha2::{Digest, Sha256};
 use std::time::{Duration, Instant};
 use url::Url;
 use zeroize::Zeroizing;
+pub mod transport;
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum Error {
