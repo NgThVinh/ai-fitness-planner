@@ -1,6 +1,7 @@
 //! KINETIQ backend: SQLite storage plus typed commands exported to `src/bindings.ts`.
 
 mod commands;
+mod auth;
 mod db;
 mod models;
 mod repo;
@@ -16,6 +17,9 @@ use tauri_specta::{collect_commands, Builder};
 /// bindings can never drift apart.
 fn builder() -> Builder<tauri::Wry> {
     Builder::<tauri::Wry>::new().commands(collect_commands![
+        auth::auth_status,
+        auth::begin_sign_in,
+        auth::sign_out,
         commands::get_journey_data,
         commands::get_plan_data,
         commands::get_context_items,
@@ -38,10 +42,13 @@ pub fn run() {
 
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_deep_link::init())
         .invoke_handler(builder.invoke_handler())
         .setup(|app| {
             let connection = db::open(app.handle())?;
             app.manage(db::Db(Arc::new(Mutex::new(connection))));
+            app.manage(auth::Auth::new());
+            auth::install_callbacks(app.handle());
             Ok(())
         })
         .run(tauri::generate_context!())

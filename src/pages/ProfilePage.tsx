@@ -9,6 +9,7 @@ import { usePresentation } from '../data/usePresentation';
 import { AppShell, DataRow, GlassCard, PrimaryButton, SecondaryButton, SectionHeading, StatusPill } from '../components/Layout';
 import { demoMode } from '../data/runtime';
 import PlanGate from '../components/PlanGate';
+import AccountCard from '../components/AccountCard';
 import type { PlanData } from '../data/planStore';
 
 export default function ProfilePage() {
@@ -42,6 +43,7 @@ function ProfileView({ plan }: { plan: PlanData }) {
     <AppShell active="profile">
       <div className="page-content">
         <header className="hero-header vertical"><h1>{t('profile:title')}</h1><p>{t('profile:description')}</p></header>
+        {!demoMode && <AccountCard />}
 
         <section className="section-stack">
           <SectionHeading title={t('profile:languages')} />

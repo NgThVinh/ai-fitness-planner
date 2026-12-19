@@ -6,6 +6,9 @@ import * as __TAURI_EVENT from "@tauri-apps/api/event";
 
 /** Commands */
 export const commands = {
+	authStatus: (options?: InvokeOptions) => __TAURI_INVOKE<AuthStatus>("auth_status", undefined, options),
+	beginSignIn: (options?: InvokeOptions) => __TAURI_INVOKE<null>("begin_sign_in", undefined, options),
+	signOut: (options?: InvokeOptions) => __TAURI_INVOKE<null>("sign_out", undefined, options),
 	getJourneyData: (options?: InvokeOptions) => __TAURI_INVOKE<JourneyData_Serialize>("get_journey_data", undefined, options),
 	getPlanData: (options?: InvokeOptions) => __TAURI_INVOKE<PlanData_Serialize>("get_plan_data", undefined, options),
 	getContextItems: (group: string | null, options?: InvokeOptions) => __TAURI_INVOKE<ContextItem_Serialize[]>("get_context_items", { group }, options),
@@ -65,6 +68,8 @@ export type AppError =
 { kind: "locked"; message: string };
 
 export type Applicability = "daily" | "before_session" | "after_session" | "rest_day" | "conditional";
+
+export type AuthStatus = { state: "unavailable" } | { state: "signed_out" } | { state: "pending" } | { state: "failed" } | { state: "signed_in"; account_id: string };
 
 /**  Stored context split into the two groups the Profile screen renders. */
 export type ContextGroups = ContextGroups_Serialize | ContextGroups_Deserialize;

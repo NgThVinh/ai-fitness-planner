@@ -71,3 +71,11 @@ The new `crates/auth` library implements authorization URL generation and an exp
 ## Native token transport
 
 The auth crate now exchanges accepted authorization codes through a bounded HTTPS client, validates API identity via the configured account endpoint and handles refresh-token rotation. Sessions keep credentials in native memory, bind refresh to the original provider/API configuration and reject account changes. Mock OAuth/API tests cover form fields, malformed tokens, redirects, provider errors and refresh behavior. This supersedes the token-exchange limitation above. Tauri wiring, protected persistent storage, serialized refresh coordination and actual provider/device verification remain pending.
+
+## Android sign-in integration
+
+The native app now connects the PKCE and token transport libraries to system-browser sign-in and a restricted custom-scheme callback. Typed IPC exposes only account status and sign-in/local-sign-out actions. Exchange, refresh and logout are serialized. Substituted callbacks preserve the valid pending flow; cancellation, process restart and local logout cannot restore a session from a late callback. Profile provides Vietnamese/English account states without fixtures. Provider endpoints and public client configuration are native build settings; unconfigured and desktop builds leave sign-in unavailable.
+
+This supersedes the native-wiring and refresh-coordination limitations above. Sessions are intentionally memory-only. Protected credential persistence, provider revocation/logout, account data bootstrap, outbox integration, live provider/device verification and desktop callback forwarding remain incomplete. Local logout leaves the identity provider's browser session intact. Configuration details are in [native authentication](../crates/auth/README.md).
+
+Verification: production frontend build, 30 frontend tests, 17 native tests and an x86_64 Android NDK cross-check passed. Chrome checks covered 320/390/1024-pixel layouts, Vietnamese/English switching and sign-in/cancel/status-update/local-logout interactions using a synthetic native bridge. No live provider login or physical-device callback was exercised.
